@@ -22,38 +22,6 @@ extension WatchViewController {
         return found
     }
 
-    /// The row for the player's settings menu, when the video has chapters.
-    func chapterMenuItems() -> [PlayerMenuItem] {
-        guard !chapters.isEmpty else {
-            return []
-        }
-        let title = "player.menu.chapters".localized
-        let item = PlayerMenuItem(title: title) { [weak self] in
-            self?.showChapterPicker()
-        }
-        return [item]
-    }
-
-    func showChapterPicker() {
-        let items = chapters.map { chapter -> PlayerMenuItem in
-            let title = Self.clock(chapter.start) + "  " + chapter.title
-            return PlayerMenuItem(title: title) { [weak self] in
-                self?.seekToChapter(chapter)
-            }
-        }
-        presentPlayerMenu(
-            title: "player.menu.chapters".localized, items: items
-        )
-    }
-
-    private func seekToChapter(_ chapter: VideoChapter) {
-        videoPlayerView?.player?.seek(
-            to: CMTime(seconds: chapter.start, preferredTimescale: 1_000),
-            toleranceBefore: .zero,
-            toleranceAfter: .zero
-        )
-    }
-
     private static func chapter(in line: String) -> VideoChapter? {
         let text = line.trimmingCharacters(in: .whitespaces)
         let pattern = #"^[\(\[]?(\d{1,2}:)?\d{1,2}:\d{2}[\)\]]?"#
@@ -84,5 +52,37 @@ extension WatchViewController {
             return String(format: "%d:%02d:%02d", hours, minutes, secs)
         }
         return String(format: "%d:%02d", minutes, secs)
+    }
+
+    /// The row for the player's settings menu, when the video has chapters.
+    func chapterMenuItems() -> [PlayerMenuItem] {
+        guard !chapters.isEmpty else {
+            return []
+        }
+        let title = "player.menu.chapters".localized
+        let item = PlayerMenuItem(title: title) { [weak self] in
+            self?.showChapterPicker()
+        }
+        return [item]
+    }
+
+    func showChapterPicker() {
+        let items = chapters.map { chapter -> PlayerMenuItem in
+            let title = Self.clock(chapter.start) + "  " + chapter.title
+            return PlayerMenuItem(title: title) { [weak self] in
+                self?.seekToChapter(chapter)
+            }
+        }
+        presentPlayerMenu(
+            title: "player.menu.chapters".localized, items: items
+        )
+    }
+
+    private func seekToChapter(_ chapter: VideoChapter) {
+        videoPlayerView?.player?.seek(
+            to: CMTime(seconds: chapter.start, preferredTimescale: 1_000),
+            toleranceBefore: .zero,
+            toleranceAfter: .zero
+        )
     }
 }
