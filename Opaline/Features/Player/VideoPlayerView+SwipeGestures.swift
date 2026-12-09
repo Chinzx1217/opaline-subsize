@@ -23,6 +23,12 @@ final class PlayerExtrasState {
     var onMinimize: (() -> Void)?
     let commentsButton = UIButton(type: .custom)
     var onComments: (() -> Void)?
+    let titleButton = UIButton(type: .custom)
+    let timeButton = UIButton(type: .custom)
+    var onTitle: (() -> Void)?
+    /// The time label counts down what is left instead of up.
+    var showsRemaining = false
+    var qualityHeight: NSLayoutConstraint?
     var clockTimer: Timer?
     var clockKey = ""
     /// The size the controls were last drawn at (see ControlScale).

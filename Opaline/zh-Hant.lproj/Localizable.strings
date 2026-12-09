@@ -642,3 +642,5 @@
 "settings.row.commentsLeft" = "全螢幕留言面板放左邊";
 /* Added options */
 "settings.row.chaptersLeft" = "章節面板放左邊";
+/* Added options */
+"player.info.title" = "簡介";

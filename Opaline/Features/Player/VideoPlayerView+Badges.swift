@@ -26,7 +26,7 @@ extension VideoPlayerView {
             slash.leadingAnchor.constraint(
                 equalTo: currentTimeLabel.trailingAnchor, constant: 4
             ),
-            qualityButton.centerYAnchor.constraint(equalTo: row),
+            qualityButton.centerYAnchor.constraint(equalTo: fullscreenButton.centerYAnchor),
             qualityButton.trailingAnchor.constraint(
                 equalTo: fullscreenButton.leadingAnchor, constant: -8
             ),
@@ -44,23 +44,26 @@ extension VideoPlayerView {
     /// buttons around it; it grows with the size chosen for the controls.
     func styleQualityButton() {
         let scale = extras.controlScale
-        let inset = UIEdgeInsets(
-            top: 7 * scale,
-            left: 11 * scale,
-            bottom: 7 * scale,
-            right: 11 * scale
-        )
+        // A fixed height with the text centred in it, on the fullscreen
+        // button's own centre line: nothing is left to the font's metrics.
+        let inset = UIEdgeInsets(top: 0, left: 11 * scale, bottom: 0, right: 11 * scale)
+        let height = (30 * scale).rounded()
         qualityButton.titleLabel?.font = UIFont.systemFont(ofSize: 13 * scale, weight: .bold)
         qualityButton.backgroundColor = UIColor.white.withAlphaComponent(0.2)
         qualityButton.layer.cornerRadius = 7 * scale
         qualityButton.contentEdgeInsets = inset
+        qualityButton.contentVerticalAlignment = .center
+        qualityButton.invalidateIntrinsicContentSize()
         if let minimum = extras.qualityMinWidth {
             minimum.constant = 56 * scale
+            extras.qualityHeight?.constant = height
             return
         }
         let minimum = qualityButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 56)
-        minimum.isActive = true
+        let fixed = qualityButton.heightAnchor.constraint(equalToConstant: height)
+        NSLayoutConstraint.activate([minimum, fixed])
         extras.qualityMinWidth = minimum
+        extras.qualityHeight = fixed
     }
 
     private func styleBadge(_ button: UIButton, action: Selector) {

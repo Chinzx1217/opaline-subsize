@@ -149,6 +149,9 @@ extension WatchViewController {
                 ? initialVideo.channelName
                 : channelInfo.title
             channelMetaLabel.text = channelInfo.subscriberCountText
+            if channelInfo.subscriberCountText == nil, !channelInfo.id.isEmpty {
+                fetchSubscriberCount(channelId: channelInfo.id)
+            }
             if let avatarStr = channelInfo.avatarURL,
                let url = URL(string: avatarStr) {
                 channelAvatarView.setImage(url: url)
@@ -163,6 +166,7 @@ extension WatchViewController {
         channelNameLabel.text = name
         channelMetaLabel.text = nil
         if let chId = page.video.channelId {
+            fetchSubscriberCount(channelId: chId)
             fetchChannelAvatar(channelId: chId)
         } else {
             channelAvatarView.cancel()

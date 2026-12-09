@@ -223,6 +223,7 @@ extension WatchViewController {
             "player.description.more".localized, for: .normal
         )
         cv.addSubview(descriptionButton)
+        addDescriptionTaps()
     }
 
     func setupChannelViews() {

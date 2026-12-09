@@ -15,15 +15,16 @@ enum PanelSide {
     }
 }
 
-/// The comments beside a fullscreen video. It sits in the window above the
-/// player, not inside it, so the list scrolls and its rows take taps without
-/// the player's own gestures answering first. The arrow, a tap on the
-/// picture or a swipe towards the edge closes it.
-final class FullscreenCommentsView: UIView {
+/// A panel beside a fullscreen video: the comments, or the video's title
+/// and description. It sits in the window above the player, not inside it,
+/// so its list scrolls and takes taps without the player's own gestures
+/// answering first. The arrow, a tap on the picture or a swipe towards the
+/// edge closes it.
+final class FullscreenSidePanel: UIView {
+    let content: UIView
     private let backdrop = UIButton(type: .custom)
     private let panel = UIView()
     private let closeButton = UIButton(type: .custom)
-    private let content: UIView
     private let isLeft: Bool
     private let onClosed: () -> Void
 
@@ -116,7 +117,7 @@ final class FullscreenCommentsView: UIView {
         )
     }
 
-    /// Without the slide: fullscreen itself is ending.
+    /// Without the slide: fullscreen is ending, or another panel takes over.
     func removeNow() {
         guard superview != nil else {
             return
@@ -139,5 +140,71 @@ final class FullscreenCommentsView: UIView {
                 self.removeNow()
             }
         )
+    }
+}
+
+/// The title, the line under it, the channel and the description, as one
+/// scrolling text: what tapping the title of a fullscreen video shows.
+final class VideoInfoPanelView: UIView {
+    private let header = UILabel()
+    private let divider = UIView()
+    private let textView = UITextView()
+
+    init(title: String, details: [String], description: String) {
+        super.init(frame: .zero)
+        let theme = ThemeManager.shared
+        backgroundColor = theme.surface
+        header.text = "player.info.title".localized
+        header.textColor = theme.primaryText
+        header.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
+        divider.backgroundColor = theme.separator
+        textView.isEditable = false
+        textView.backgroundColor = .clear
+        textView.dataDetectorTypes = .link
+        textView.tintColor = theme.accent
+        textView.textContainerInset = UIEdgeInsets(top: 14, left: 12, bottom: 24, right: 12)
+        textView.attributedText = Self.text(title: title, details: details, body: description)
+        let parts: [UIView] = [header, divider, textView]
+        parts.forEach(addSubview)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    private static func text(
+        title: String,
+        details: [String],
+        body: String
+    ) -> NSAttributedString {
+        let theme = ThemeManager.shared
+        let spaced = NSMutableParagraphStyle()
+        spaced.paragraphSpacing = 8
+        let text = NSMutableAttributedString(string: title + "\n", attributes: [
+            .font: UIFont.systemFont(ofSize: 18, weight: .semibold),
+            .foregroundColor: theme.primaryText,
+            .paragraphStyle: spaced
+        ])
+        for line in details where !line.isEmpty {
+            text.append(NSAttributedString(string: line + "\n", attributes: [
+                .font: UIFont.systemFont(ofSize: 13),
+                .foregroundColor: theme.secondaryText,
+                .paragraphStyle: spaced
+            ]))
+        }
+        text.append(NSAttributedString(string: "\n" + body, attributes: [
+            .font: UIFont.systemFont(ofSize: 14),
+            .foregroundColor: theme.primaryText
+        ]))
+        return text
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let width = bounds.width
+        header.frame = CGRect(x: 16, y: 8, width: width - 76, height: 44)
+        divider.frame = CGRect(x: 0, y: 58, width: width, height: 0.5)
+        textView.frame = CGRect(x: 0, y: 58.5, width: width, height: bounds.height - 58.5)
     }
 }

@@ -68,3 +68,32 @@ extension InnertubeClient {
         return []
     }
 }
+
+extension InnertubeClient {
+    /// The subscriber count, as whichever copy of the owner block has it.
+    static func ownerSubscriberText(_ json: [String: Any]) -> String? {
+        allOwnerRenderers(json)
+            .compactMap { simpleText(from: $0["subscriberCountText"]) }
+            .first { !$0.isEmpty }
+    }
+}
+
+extension ChannelInfo {
+    /// Fills in the subscriber count when this copy came without one.
+    func withSubscribers(_ text: String?) -> ChannelInfo {
+        guard subscriberCountText?.isEmpty != false, let text else {
+            return self
+        }
+        return ChannelInfo(
+            id: id,
+            title: title,
+            avatarURL: avatarURL,
+            subscriberCountText: text,
+            bannerURL: bannerURL,
+            isVerified: isVerified,
+            description: description,
+            contactInfo: contactInfo,
+            videoCountText: videoCountText
+        )
+    }
+}

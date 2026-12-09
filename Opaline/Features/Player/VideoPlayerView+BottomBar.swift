@@ -16,6 +16,7 @@ extension VideoPlayerView {
         setupCommentsButton()
         setupTitleRow()
         setupClockBadge()
+        setupTapAreas()
         applyControlScale()
     }
 
@@ -64,7 +65,7 @@ extension VideoPlayerView {
             guard let self else {
                 return
             }
-            self.currentTimeLabel.text = formatTime(
+            self.currentTimeLabel.text = self.timeStamp(
                 progress * self.duration
             )
         }

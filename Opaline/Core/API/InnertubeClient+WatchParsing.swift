@@ -63,12 +63,14 @@ extension InnertubeClient {
         _ json: [String: Any],
         fallbackVideo: Video
     ) -> ChannelInfo? {
+        let subscribers = ownerSubscriberText(json)
         if let info = parseAvatarLockup(
             json, fallbackVideo: fallbackVideo
         ) {
-            return completed(info, from: json)
+            return completed(info, from: json).withSubscribers(subscribers)
         }
-        return derivedChannelInfo(json, fallbackVideo: fallbackVideo)
+        return derivedChannelInfo(json, fallbackVideo: fallbackVideo)?
+            .withSubscribers(subscribers)
     }
 
     /// A lockup can parse without a thumbnail or a name; the owner renderer

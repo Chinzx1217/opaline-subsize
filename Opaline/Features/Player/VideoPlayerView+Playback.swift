@@ -271,7 +271,7 @@ extension VideoPlayerView {
             // This string changes once a second; assigning it every tick
             // invalidates the label's intrinsic size and relays out the
             // whole bottom bar.
-            let stamp = formatTime(secs)
+            let stamp = timeStamp(secs)
             if currentTimeLabel.text != stamp {
                 currentTimeLabel.text = stamp
             }

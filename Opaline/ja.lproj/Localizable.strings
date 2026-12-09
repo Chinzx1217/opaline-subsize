@@ -642,3 +642,5 @@
 "settings.row.commentsLeft" = "全画面のコメントパネルを左側に表示";
 /* Added options */
 "settings.row.chaptersLeft" = "チャプター一覧を左側に表示";
+/* Added options */
+"player.info.title" = "概要";

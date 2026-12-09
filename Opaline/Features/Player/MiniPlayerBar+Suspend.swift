@@ -6,30 +6,37 @@ import UIKit
 extension MiniPlayerBar {
     /// The mini player on screen, if there is one.
     static weak var current: MiniPlayerBar?
+    /// The player panel: the small picture of the mini player is this
+    /// panel's own view scaled down, so it has to be hidden with the bar.
+    static weak var panel: PlayerPanelViewController?
     private static var isSuspended = false
     private static var wasPlaying = false
 
-    /// Shorts take the whole screen and the sound: the mini player is
-    /// hidden and paused while they show, and comes back — playing again
-    /// if it was — once they are left.
+    /// Shorts take the whole screen and the sound: the video that was open
+    /// — mini player or full page — is hidden and paused while they show,
+    /// and comes back, playing again if it was, once they are left.
     static func setSuspended(_ suspended: Bool) {
-        guard let bar = current else {
+        guard let panel else {
             isSuspended = false
             return
         }
+        let player = panel.watchVC.videoPlayerView?.player
         if suspended {
-            guard !bar.isHidden, !isSuspended else {
+            guard !isSuspended else {
                 return
             }
             isSuspended = true
-            wasPlaying = (bar.player?.rate ?? 0) != 0
-            bar.player?.pause()
-            bar.isHidden = true
+            wasPlaying = (player?.rate ?? 0) != 0
+            player?.pause()
+            panel.watchVC.exitFullscreenIfNeeded()
+            panel.view.isHidden = true
+            panel.miniBar?.isHidden = true
         } else if isSuspended {
             isSuspended = false
-            bar.isHidden = false
+            panel.view.isHidden = false
+            panel.miniBar?.isHidden = panel.isExpanded
             if wasPlaying {
-                bar.player?.play()
+                player?.play()
             }
         }
     }

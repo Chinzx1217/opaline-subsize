@@ -51,34 +51,49 @@ extension WatchViewController {
         saveButton.tintColor = saved
             ? ThemeManager.shared.accent
             : ThemeManager.shared.primaryText
+        guard saveButton.gestureRecognizers?.contains(where: { $0 is UILongPressGestureRecognizer })
+            != true
+        else {
+            return
+        }
+        saveButton.addGestureRecognizer(
+            UILongPressGestureRecognizer(target: self, action: #selector(saveHeld(_:)))
+        )
+    }
+
+    /// Holding the button opens the same list as a tap.
+    @objc
+    private func saveHeld(_ gesture: UILongPressGestureRecognizer) {
+        if gesture.state == .began, presentedViewController == nil {
+            saveTapped()
+        }
+    }
+
+    private func refreshPlaylistPicker() {
+        let navigation = presentedViewController as? UINavigationController
+        let picker = navigation?.viewControllers.first as? PlaylistPickerViewController
+        picker?.update(playlistOptions ?? [])
     }
 
     private func presentPlaylistPicker(
         _ options: [PlaylistAddOption]
     ) {
-        let sheet = UIAlertController(
-            title: "player.action.saveTo".localized,
-            message: nil,
-            preferredStyle: .actionSheet
-        )
-        for option in options {
-            sheet.addAction(UIAlertAction(
-                title: option.isAdded
-                    ? "✓ \(option.title)"
-                    : option.title,
-                style: .default
-            ) { [weak self] _ in
-                self?.toggle(option)
-            })
+        let theme = ThemeManager.shared
+        let picker = PlaylistPickerViewController(options: options) { [weak self] option in
+            self?.toggle(option)
         }
-        sheet.addAction(UIAlertAction(
-            title: "common.cancel".localized,
-            style: .cancel
-        ))
-        // iPad presents action sheets as popovers and crashes without an anchor.
+        let sheet = UINavigationController(rootViewController: picker)
+        sheet.navigationBar.barTintColor = theme.surface
+        sheet.navigationBar.tintColor = theme.accent
+        sheet.navigationBar.titleTextAttributes = [.foregroundColor: theme.primaryText]
+        sheet.modalPresentationStyle = .popover
+        let rows = CGFloat(min(max(options.count, 3), 10))
+        sheet.preferredContentSize = CGSize(width: 340, height: rows * 50)
+        // A popover needs its anchor on an iPad, or it crashes.
         if let popover = sheet.popoverPresentationController {
             popover.sourceView = saveButton
             popover.sourceRect = saveButton.bounds
+            popover.backgroundColor = theme.surface
         }
         present(sheet, animated: true)
     }
@@ -117,6 +132,7 @@ extension WatchViewController {
         switch result {
         case .success:
             applyLocalToggle(option, removing: removing)
+            refreshPlaylistPicker()
             if !removing {
                 // The toast below carries the haptic half.
                 Feedback.checkmark(on: saveButton)
@@ -130,6 +146,7 @@ extension WatchViewController {
             )
         case .failure(let error):
             AppLog.player("playlist edit failed: \(error)")
+            refreshPlaylistPicker()
             showSaveError()
         }
     }
@@ -164,6 +181,6 @@ extension WatchViewController {
             title: "common.ok".localized,
             style: .default
         ))
-        present(alert, animated: true)
+        (presentedViewController ?? self).present(alert, animated: true)
     }
 }

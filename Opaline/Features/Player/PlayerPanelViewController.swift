@@ -127,6 +127,7 @@ final class PlayerPanelViewController: UIViewController, UIGestureRecognizerDele
     }
 
     func refreshMiniBar() {
+        MiniPlayerBar.panel = self
         let player = watchVC.videoPlayerView?.player
         let isPlaying = (player?.rate ?? 0) != 0
         miniBar?.update(

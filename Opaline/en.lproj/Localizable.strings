@@ -698,3 +698,5 @@
 "settings.row.commentsLeft" = "Fullscreen comments on the left side";
 /* Added options */
 "settings.row.chaptersLeft" = "Chapter list on the left side";
+/* Added options */
+"player.info.title" = "Description";

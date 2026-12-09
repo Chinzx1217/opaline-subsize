@@ -288,5 +288,8 @@ extension VideoPlayerView {
             ),
             for: .normal
         )
+        // At once, and without waiting for playback: a paused video has
+        // no progress ticks to bring the title in.
+        setFullscreenButtons(hidden: !isFullscreen)
     }
 }

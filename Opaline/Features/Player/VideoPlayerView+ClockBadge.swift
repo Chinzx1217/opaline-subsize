@@ -53,7 +53,7 @@ extension VideoPlayerView {
     }
 
     /// Fullscreen only, where the page's own title is out of sight: the
-    /// arrow leaves fullscreen, the title sits beside it.
+    /// arrow goes down to the mini player, the title sits beside it.
     func setupTitleRow() {
         let button = extras.minimizeButton
         button.setImage(Self.minimizeIcon(), for: .normal)
@@ -85,7 +85,6 @@ extension VideoPlayerView {
 
     func setOverlayTitle(_ text: String) {
         let title = extras.titleLabel
-        title.isHidden = !isFullscreen
         setFullscreenButtons(hidden: !isFullscreen)
         if title.text != text {
             title.text = text
@@ -94,11 +93,7 @@ extension VideoPlayerView {
 
     @objc
     private func minimizeTapped() {
-        if isFullscreen {
-            delegate?.videoPlayerViewDidTapFullscreen(self)
-        } else {
-            extras.onMinimize?()
-        }
+        extras.onMinimize?()
     }
 
     /// Sits under the title, starting where the title starts.
@@ -126,8 +121,7 @@ extension VideoPlayerView {
     /// Only redrawn while it can be seen: fullscreen, controls up.
     private func refreshClockBadge() {
         let label = extras.clockLabel
-        label.isHidden = !isFullscreen
-        setFullscreenButtons(hidden: label.isHidden)
+        setFullscreenButtons(hidden: !isFullscreen)
         guard isFullscreen, controlsVisible else {
             return
         }
