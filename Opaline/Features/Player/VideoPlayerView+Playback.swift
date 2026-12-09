@@ -95,7 +95,7 @@ extension VideoPlayerView {
                     color: $0.category.seekBarColor
                 )
             }
-        seekBar.setSegments(normalized + chapterTicks())
+        seekBar.setSegments(normalized)
     }
 
     // MARK: - Periodic Observer

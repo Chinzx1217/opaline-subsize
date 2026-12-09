@@ -11,6 +11,7 @@ final class AuthViewController: UIViewController {
     let statusLabel = UILabel()
     let openButton = UIButton(type: .system)
     let copyButton = UIButton(type: .system)
+    let qrView = UIImageView()
     private let anonymousButton = UIButton(type: .system)
     let spinner = UIActivityIndicatorView(style: .white)
     private let contentStack = UIStackView()
@@ -157,12 +158,13 @@ private extension AuthViewController {
         contentStack.axis = .vertical
         contentStack.alignment = .center
         contentStack.spacing = 16
+        let codeRow = makeCodeRow()
         let arranged: [UIView] = [
-            codeLabel, copyButton, instructionLabel,
+            codeRow, copyButton, instructionLabel,
             openButton, statusLabel, spinner
         ]
         arranged.forEach(contentStack.addArrangedSubview)
-        contentStack.setCustomSpacing(8, after: codeLabel)
+        contentStack.setCustomSpacing(12, after: codeRow)
         contentStack.setCustomSpacing(28, after: instructionLabel)
         contentStack.setCustomSpacing(28, after: openButton)
     }

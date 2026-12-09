@@ -19,7 +19,8 @@ extension SettingsViewController {
         .sponsorBlock: "settings.section.sponsorblock",
         .cache: "settings.section.cache",
         .debug: "settings.section.debug",
-        .downloads: "settings.section.downloads"
+        .downloads: "settings.section.downloads",
+        .subtitleStyle: "settings.row.subtitleStyle"
     ]
 
     private static let rowPages: [Row: Page] = [
@@ -30,7 +31,8 @@ extension SettingsViewController {
         .pageSponsorBlock: .sponsorBlock,
         .pageCache: .cache,
         .pageDownloads: .downloads,
-        .pageDebug: .debug
+        .pageDebug: .debug,
+        .pageSubtitleStyle: .subtitleStyle
     ]
 
     var pageTitle: String { Self.title(for: page) }
@@ -55,6 +57,8 @@ extension SettingsViewController {
             return debugSections
         case .downloads:
             return downloadsSections
+        case .subtitleStyle:
+            return subtitleStyleSections
         }
     }
 
@@ -111,6 +115,16 @@ extension SettingsViewController {
                 header: nil,
                 footer: "settings.footer.downloads".localized,
                 rows: [.downloadQuality, .downloadComments, .downloadCaptions]
+            )
+        ]
+    }
+
+    private var subtitleStyleSections: [Section] {
+        [
+            Section(
+                header: nil,
+                footer: "settings.footer.subtitleStyle".localized,
+                rows: subtitleStyleRows
             )
         ]
     }

@@ -1,34 +1,41 @@
 import AVFoundation
 import UIKit
 
-// MARK: - Chapter and quality buttons on the bottom bar
+// MARK: - Bottom bar: time / total · chapter ……… quality, fullscreen
 
 extension VideoPlayerView {
-    /// Between the two time labels: the chapter being played (opens the
-    /// chapter list) on the left, the quality in use (opens the quality
-    /// menu) on the right.
+    /// Left: "time / total", then the chapter being played (opens the
+    /// chapter list). Right: the quality in use (opens the quality menu),
+    /// next to the fullscreen button.
     func setupBadges() {
+        let slash = UILabel()
+        slash.text = "/"
+        slash.font = durationLabel.font
+        slash.textColor = durationLabel.textColor
+        slash.translatesAutoresizingMaskIntoConstraints = false
+        controlsView.addSubview(slash)
         styleBadge(chapterButton, action: #selector(chapterTapped))
         styleBadge(qualityButton, action: #selector(qualityTapped))
         chapterButton.titleLabel?.lineBreakMode = .byTruncatingTail
         chapterButton.setContentCompressionResistancePriority(
             .defaultLow, for: .horizontal
         )
+        let row = currentTimeLabel.centerYAnchor
         NSLayoutConstraint.activate([
-            qualityButton.centerYAnchor.constraint(
-                equalTo: durationLabel.centerYAnchor
+            slash.centerYAnchor.constraint(equalTo: row),
+            slash.leadingAnchor.constraint(
+                equalTo: currentTimeLabel.trailingAnchor, constant: 4
             ),
+            qualityButton.centerYAnchor.constraint(equalTo: row),
             qualityButton.trailingAnchor.constraint(
-                equalTo: durationLabel.leadingAnchor, constant: -6
+                equalTo: fullscreenButton.leadingAnchor, constant: -4
             ),
-            chapterButton.centerYAnchor.constraint(
-                equalTo: currentTimeLabel.centerYAnchor
-            ),
+            chapterButton.centerYAnchor.constraint(equalTo: row),
             chapterButton.leadingAnchor.constraint(
-                equalTo: currentTimeLabel.trailingAnchor, constant: 6
+                equalTo: durationLabel.trailingAnchor, constant: 2
             ),
             chapterButton.trailingAnchor.constraint(
-                lessThanOrEqualTo: qualityButton.leadingAnchor, constant: -6
+                lessThanOrEqualTo: qualityButton.leadingAnchor, constant: -8
             )
         ])
     }
@@ -37,7 +44,7 @@ extension VideoPlayerView {
         button.translatesAutoresizingMaskIntoConstraints = false
         button.setTitleColor(.white, for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 12, weight: .semibold)
-        button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 6, bottom: 8, right: 6)
+        button.contentEdgeInsets = UIEdgeInsets(top: 10, left: 6, bottom: 10, right: 6)
         button.isHidden = true
         button.addTarget(self, action: action, for: .touchUpInside)
         controlsView.addSubview(button)
@@ -56,18 +63,17 @@ extension VideoPlayerView {
     }
 
     /// Keeps the button on the chapter being played, and redraws the bar's
-    /// chapter gaps whenever the stream under it changed.
+    /// chapter gaps once the length of the video is known.
     func updateChapterTitle(at time: Double) {
-        if extras.ticksDuration != duration || extras.ticksItem !== player?.currentItem {
+        if extras.ticksDuration != duration {
             extras.ticksDuration = duration
-            extras.ticksItem = player?.currentItem
-            refreshSponsorSeekBar()
+            seekBar.gapsView.points = chapterPoints()
         }
         let marks = extras.chapterMarks
         guard let chapter = marks.last(where: { $0.start <= time + 0.2 }) ?? marks.first else {
             return
         }
-        setBadgeTitle(chapter.title + " ›", on: chapterButton)
+        setBadgeTitle("·  " + chapter.title + " ›", on: chapterButton)
     }
 
     func setQualityTitle(_ title: String?) {
@@ -87,16 +93,12 @@ extension VideoPlayerView {
         }
     }
 
-    /// A thin dark gap on the bar where each chapter starts.
-    func chapterTicks() -> [SeekBarSegment] {
+    /// Where each chapter after the first starts, as a fraction of the bar.
+    private func chapterPoints() -> [Double] {
         guard duration > 0 else {
             return []
         }
-        let color = UIColor.black.withAlphaComponent(0.75)
-        return extras.chapterMarks.dropFirst().map {
-            let point = $0.start / duration
-            return SeekBarSegment(start: point, end: point, color: color)
-        }
+        return extras.chapterMarks.dropFirst().map { $0.start / duration }
     }
 
     @objc

@@ -198,7 +198,7 @@ final class MiniPlayerBar: UIView {
             infoBar.leadingAnchor.constraint(equalTo: leadingAnchor),
             infoBar.trailingAnchor.constraint(equalTo: trailingAnchor),
             infoBar.bottomAnchor.constraint(equalTo: bottomAnchor),
-            infoBar.heightAnchor.constraint(equalToConstant: 32)
+            infoBar.heightAnchor.constraint(equalToConstant: style == .floating ? 40 : 32)
         ])
     }
 }

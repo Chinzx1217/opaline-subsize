@@ -1,13 +1,15 @@
 import AVFoundation
 import UIKit
 
+/// A screen corner the card with buttons can rest in.
+struct MiniPlayerCorner {
+    let isLeft: Bool
+    let isTop: Bool
+}
+
 // MARK: - The two extra looks: card with buttons, one-row bar
 
 extension MiniPlayerBar {
-    /// Where the dragged card was last left, so the next video's card
-    /// opens in the same place.
-    private static var lastOffset = CGPoint.zero
-
     private static func playIcon(isPlaying: Bool, color: UIColor) -> UIImage {
         let size = CGSize(width: 22, height: 22)
         let image = UIGraphicsImageRenderer(size: size).image { _ in
@@ -83,33 +85,29 @@ extension MiniPlayerBar {
         ])
     }
 
+    /// The row under the picture holds the buttons in place of the title:
+    /// back 10 s, play / pause, forward 10 s, and the close button.
     private func installFloatingControls() {
+        titleLabel.isHidden = true
         let row = UIStackView(arrangedSubviews: [backButton, playButton, forwardButton])
         row.translatesAutoresizingMaskIntoConstraints = false
         row.distribution = .fillEqually
-        row.spacing = 6
-        for button in [backButton, playButton, forwardButton] {
-            button.backgroundColor = UIColor.black.withAlphaComponent(0.5)
-            button.layer.cornerRadius = 8
-            button.setTitleColor(.white, for: .normal)
-            button.titleLabel?.font = UIFont.systemFont(ofSize: 13, weight: .bold)
+        for button in [backButton, forwardButton] {
+            button.titleLabel?.font = UIFont.systemFont(ofSize: 14, weight: .bold)
         }
         backButton.setTitle("−10", for: .normal)
         forwardButton.setTitle("+10", for: .normal)
         backButton.addTarget(self, action: #selector(backTapped), for: .touchUpInside)
         forwardButton.addTarget(self, action: #selector(forwardTapped), for: .touchUpInside)
-        videoContainer.addSubview(row)
+        infoBar.addSubview(row)
         NSLayoutConstraint.activate([
-            row.centerXAnchor.constraint(equalTo: videoContainer.centerXAnchor),
-            row.centerYAnchor.constraint(equalTo: videoContainer.centerYAnchor),
-            row.widthAnchor.constraint(equalTo: videoContainer.widthAnchor, multiplier: 0.8),
-            row.heightAnchor.constraint(equalToConstant: 40)
+            row.leadingAnchor.constraint(equalTo: infoBar.leadingAnchor, constant: 4),
+            row.trailingAnchor.constraint(equalTo: closeButton.leadingAnchor),
+            row.topAnchor.constraint(equalTo: infoBar.topAnchor),
+            row.bottomAnchor.constraint(equalTo: infoBar.bottomAnchor)
         ])
         let drag = UIPanGestureRecognizer(target: self, action: #selector(handleDrag(_:)))
         addGestureRecognizer(drag)
-        restingTransform = CGAffineTransform(
-            translationX: Self.lastOffset.x, y: Self.lastOffset.y
-        )
     }
 
     /// Follows the player from outside too: autoplay, the lock screen.
@@ -126,23 +124,15 @@ extension MiniPlayerBar {
             return
         }
         let isPlaying = (player?.rate ?? 0) != 0
-        let color = style == .bar ? ThemeManager.shared.primaryText : UIColor.white
+        let color = ThemeManager.shared.primaryText
         playButton.setImage(Self.playIcon(isPlaying: isPlaying, color: color), for: .normal)
+        backButton.setTitleColor(color, for: .normal)
+        forwardButton.setTitleColor(color, for: .normal)
     }
 
-    /// Where the card rests, pulled back inside the screen if a rotation
-    /// left the stored place outside it.
-    func clampedResting() -> CGAffineTransform {
-        guard style == .floating, let host = superview else {
-            return .identity
-        }
-        let minX = center.x - bounds.width / 2
-        let minY = center.y - bounds.height / 2
-        let top = host.safeAreaInsets.top + 8
-        let offsetX = min(0, max(8 - minX, restingTransform.tx))
-        let offsetY = min(0, max(top - minY, restingTransform.ty))
-        restingTransform = CGAffineTransform(translationX: offsetX, y: offsetY)
-        Self.lastOffset = CGPoint(x: offsetX, y: offsetY)
+    /// Minimising always starts from the bottom-right corner again.
+    func resetToHome() -> CGAffineTransform {
+        restingTransform = .identity
         return restingTransform
     }
 
@@ -196,35 +186,65 @@ extension MiniPlayerBar {
                 y: restingTransform.ty + move.y
             )
         case .ended, .cancelled, .failed:
-            settleDrag(velocity: pan.velocity(in: host))
+            settleDrag(in: host, velocity: pan.velocity(in: host))
         default:
             break
         }
     }
 
-    /// Pushed past the right, left or bottom edge the card is thrown away
-    /// (closes the player); anywhere else it stays where it was dropped.
-    private func settleDrag(velocity: CGPoint) {
-        let minX = center.x - bounds.width / 2 + transform.tx
-        let pastRight = transform.tx > 50 || (transform.tx > 8 && velocity.x > 700)
-        let pastBottom = transform.ty > 50 || (transform.ty > 8 && velocity.y > 700)
-        let pastLeft = minX < -42 || (minX < 0 && velocity.x < -700)
-        guard pastRight || pastBottom || pastLeft else {
-            restingTransform = transform
-            let resting = clampedResting()
-            UIView.animate(withDuration: 0.2) {
-                self.transform = resting
-            }
+    /// Where the card would come to rest if it kept gliding: thrown off
+    /// the left, right or bottom edge it closes the player, anywhere else
+    /// it springs into the nearest corner.
+    private func settleDrag(in host: UIView, velocity: CGPoint) {
+        let landing = CGPoint(
+            x: frame.midX + velocity.x * 0.18,
+            y: frame.midY + velocity.y * 0.18
+        )
+        let area = host.bounds
+        let isPastSide = landing.x < 0 || landing.x > area.maxX
+        let isPastBottom = transform.ty + velocity.y * 0.18 > bounds.height * 0.6
+        guard !isPastSide, !isPastBottom else {
+            flyOut(velocity: velocity)
             return
         }
-        let flight = CGPoint(
-            x: pastRight ? 400 : (pastLeft ? -400 : 0),
-            y: pastBottom ? 400 : 0
+        let corner = MiniPlayerCorner(
+            isLeft: landing.x < area.midX, isTop: landing.y < area.midY
         )
+        restingTransform = offset(to: corner, in: host)
+        let distance = max(abs(restingTransform.tx - transform.tx), 1)
         UIView.animate(
-            withDuration: 0.2,
+            withDuration: 0.5,
+            delay: 0,
+            usingSpringWithDamping: 0.72,
+            initialSpringVelocity: min(abs(velocity.x) / distance, 12),
+            options: [.allowUserInteraction, .beginFromCurrentState],
             animations: {
-                self.transform = self.transform.translatedBy(x: flight.x, y: flight.y)
+                self.transform = self.restingTransform
+            },
+            completion: nil
+        )
+    }
+
+    /// The card's constraints put it bottom-right; the other corners are
+    /// that place moved left and/or up.
+    private func offset(to corner: MiniPlayerCorner, in host: UIView) -> CGAffineTransform {
+        let homeMinX = center.x - bounds.width / 2
+        let homeMinY = center.y - bounds.height / 2
+        let top = host.safeAreaInsets.top + 12
+        return CGAffineTransform(
+            translationX: corner.isLeft ? 12 - homeMinX : 0,
+            y: corner.isTop ? top - homeMinY : 0
+        )
+    }
+
+    private func flyOut(velocity: CGPoint) {
+        let isSideways = abs(velocity.x) > abs(velocity.y)
+        let side: CGFloat = velocity.x < 0 ? -500 : 500
+        let push = CGPoint(x: isSideways ? side : 0, y: isSideways ? 0 : 500)
+        UIView.animate(
+            withDuration: 0.22,
+            animations: {
+                self.transform = self.transform.translatedBy(x: push.x, y: push.y)
                 self.alpha = 0
             },
             completion: { _ in

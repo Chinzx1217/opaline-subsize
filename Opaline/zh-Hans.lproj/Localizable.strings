@@ -616,3 +616,19 @@
 "settings.row.volumeBalance" = "音量平衡（压低太大声的视频）";
 /* Added options */
 "settings.row.rememberSpeed" = "记住播放速度";
+/* Added options */
+"settings.row.subtitleStyle" = "字幕样式";
+/* Added options */
+"settings.footer.subtitleStyle" = "关闭「跟随系统」时，字幕用这里的样式。";
+/* Added options */
+"settings.row.subtitleBold" = "粗体";
+/* Added options */
+"settings.row.subtitleFont" = "字体";
+/* Added options */
+"subtitles.font.default" = "默认";
+/* Added options */
+"subtitles.font.serif" = "衬线";
+/* Added options */
+"subtitles.font.mono" = "等宽";
+/* Added options */
+"auth.qrHint" = "或用手机扫码，验证码会自动填好";

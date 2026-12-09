@@ -11,6 +11,7 @@ extension WatchViewController {
         guard let playerView = videoPlayerView else {
             return
         }
+        dropStaleSubtitles(on: playerView)
         playerView.updateSubtitle(at: time)
         if playerView.onQualityTapped == nil {
             playerView.onQualityTapped = { [weak self] in

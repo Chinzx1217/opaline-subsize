@@ -90,7 +90,7 @@ final class PlayerPanelViewController: UIViewController, UIGestureRecognizerDele
         isExpanded = false
         refreshSupportedOrientations()
         refreshMiniBar()
-        miniBar?.transform = miniBar?.clampedResting() ?? .identity
+        miniBar?.transform = miniBar?.resetToHome() ?? .identity
         miniBar?.alpha = 0
         miniBar?.isHidden = false
         let animations = {

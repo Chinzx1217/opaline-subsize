@@ -15,6 +15,8 @@ final class PlayerExtrasState {
     var startLevel: CGFloat = 0
     var startProgress: Double = 0
     var volumeSlider: UISlider?
+    /// The video the subtitle lines on screen belong to.
+    var subtitleVideoId: String?
 }
 
 /// Optional drags, both off until turned on in Settings → Playback:

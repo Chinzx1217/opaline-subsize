@@ -672,3 +672,19 @@
 "settings.row.volumeBalance" = "Stable volume (turn loud videos down)";
 /* Added options */
 "settings.row.rememberSpeed" = "Remember playback speed";
+/* Added options */
+"settings.row.subtitleStyle" = "Subtitle style";
+/* Added options */
+"settings.footer.subtitleStyle" = "Used while “Follow system style” is off.";
+/* Added options */
+"settings.row.subtitleBold" = "Bold";
+/* Added options */
+"settings.row.subtitleFont" = "Font";
+/* Added options */
+"subtitles.font.default" = "Default";
+/* Added options */
+"subtitles.font.serif" = "Serif";
+/* Added options */
+"subtitles.font.mono" = "Monospace";
+/* Added options */
+"auth.qrHint" = "Or scan it with your phone: the code is already filled in";

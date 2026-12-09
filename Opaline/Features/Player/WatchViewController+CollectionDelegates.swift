@@ -237,6 +237,7 @@ extension WatchViewController: PlaybackContext {
         videoPlayerView?.onCCTapped = { [weak self] in
             self?.showSubtitlePicker()
         }
+        restoreSubtitles()
     }
 }
 

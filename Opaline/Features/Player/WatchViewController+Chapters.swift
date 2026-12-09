@@ -6,6 +6,7 @@ import UIKit
 struct VideoChapter: Equatable {
     let start: Double
     let title: String
+    var thumbnailURL: String?
 }
 
 // MARK: - Chapters

@@ -616,3 +616,19 @@
 "settings.row.volumeBalance" = "音量平衡（壓低太大聲的影片）";
 /* Added options */
 "settings.row.rememberSpeed" = "記住播放速度";
+/* Added options */
+"settings.row.subtitleStyle" = "字幕樣式";
+/* Added options */
+"settings.footer.subtitleStyle" = "關閉「跟隨系統」時，字幕用這裡的樣式。";
+/* Added options */
+"settings.row.subtitleBold" = "粗體";
+/* Added options */
+"settings.row.subtitleFont" = "字體";
+/* Added options */
+"subtitles.font.default" = "預設";
+/* Added options */
+"subtitles.font.serif" = "襯線";
+/* Added options */
+"subtitles.font.mono" = "等寬";
+/* Added options */
+"auth.qrHint" = "或用手機掃碼，驗證碼會自動填好";

@@ -1,6 +1,6 @@
 import UIKit
 
-// MARK: - Subtitle style settings
+// MARK: - Subtitle style and player option rows
 
 extension SettingsViewController {
     private static let toggleOptions: [Row: (key: String, title: String)] = [
@@ -14,14 +14,31 @@ extension SettingsViewController {
         .rememberSpeed: (PlayerOptions.rememberSpeedKey, "settings.row.rememberSpeed")
     ]
 
-    /// The own choices show only while the system style is not followed.
+    /// The style page first, then the switch that hands the look over to
+    /// the system's caption style instead.
     var subtitleRows: [Row] {
-        if SubtitleStyle.followsSystem {
-            return [.subtitleFollowSystem]
-        }
-        return [
-            .subtitleFollowSystem, .subtitleSize, .subtitleColor,
-            .subtitleBackground, .subtitleEdge
+        [.pageSubtitleStyle, .subtitleFollowSystem]
+    }
+
+    /// The app's own subtitle look, used while the system style is not
+    /// followed.
+    var subtitleStyleRows: [Row] {
+        [
+            .subtitleSize, .subtitleFont, .subtitleBold,
+            .subtitleColor, .subtitleBackground, .subtitleEdge
+        ]
+    }
+
+    private var optionPickers: [Row: () -> Void] {
+        [
+            .subtitleSize: pickSubtitleSize,
+            .subtitleFont: pickSubtitleFont,
+            .subtitleColor: pickSubtitleColor,
+            .subtitleBackground: pickSubtitleBackground,
+            .subtitleEdge: pickSubtitleEdge,
+            .translateLanguage: pickTranslateLanguage,
+            .holdSpeed: pickHoldSpeed,
+            .miniPlayerStyle: pickMiniPlayerStyle
         ]
     }
 
@@ -47,12 +64,19 @@ extension SettingsViewController {
         if let info = subtitleRowInfo(row) {
             return makeDisclosureCell(info.title.localized, value: info.value)
         }
+        if row == .subtitleBold {
+            return makeToggleCell(
+                "settings.row.subtitleBold".localized,
+                isOn: SubtitleStyle.isBold
+            ) {
+                SubtitleStyle.isBold = $0
+            }
+        }
         return makeToggleCell(
             "settings.row.subtitleFollowSystem".localized,
             isOn: SubtitleStyle.followsSystem
-        ) { [weak self] isOn in
-            SubtitleStyle.followsSystem = isOn
-            self?.reloadTable()
+        ) {
+            SubtitleStyle.followsSystem = $0
         }
     }
 
@@ -70,24 +94,10 @@ extension SettingsViewController {
     }
 
     func handleSubtitleSelection(_ row: Row) -> Bool {
-        switch row {
-        case .subtitleSize:
-            pickSubtitleSize()
-        case .subtitleColor:
-            pickSubtitleColor()
-        case .subtitleBackground:
-            pickSubtitleBackground()
-        case .subtitleEdge:
-            pickSubtitleEdge()
-        case .translateLanguage:
-            pickTranslateLanguage()
-        case .holdSpeed:
-            pickHoldSpeed()
-        case .miniPlayerStyle:
-            pickMiniPlayerStyle()
-        default:
+        guard let pick = optionPickers[row] else {
             return false
         }
+        pick()
         return true
     }
 
@@ -96,6 +106,9 @@ extension SettingsViewController {
         case .subtitleSize:
             let value = SubtitleStyle.percentTitle(SubtitleStyle.sizeScale)
             return ("player.subtitles.size", value)
+        case .subtitleFont:
+            let value = SubtitleStyle.fontTitle(SubtitleStyle.fontIndex)
+            return ("settings.row.subtitleFont", value)
         case .subtitleColor:
             let value = SubtitleStyle.colorTitle(SubtitleStyle.colorIndex)
             return ("settings.row.subtitleColor", value)
@@ -105,6 +118,13 @@ extension SettingsViewController {
         case .subtitleEdge:
             let value = SubtitleStyle.edgeTitle(SubtitleStyle.edge)
             return ("settings.row.subtitleEdge", value)
+        default:
+            return playerRowInfo(row)
+        }
+    }
+
+    private func playerRowInfo(_ row: Row) -> (title: String, value: String)? {
+        switch row {
         case .holdSpeed:
             let value = PlayerOptions.holdSpeedTitle(PlayerOptions.holdSpeed)
             return ("settings.row.holdSpeed", value)
@@ -150,6 +170,15 @@ extension SettingsViewController {
             titles: choices.map { SubtitleStyle.percentTitle($0) }
         ) { index in
             SubtitleStyle.sizeScale = choices[index]
+        }
+    }
+
+    private func pickSubtitleFont() {
+        let titles = SubtitleStyle.fontKeys.indices.map {
+            SubtitleStyle.fontTitle($0)
+        }
+        showSubtitleChoices("settings.row.subtitleFont", titles: titles) { index in
+            SubtitleStyle.fontIndex = index
         }
     }
 

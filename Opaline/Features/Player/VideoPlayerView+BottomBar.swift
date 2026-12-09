@@ -118,9 +118,9 @@ extension VideoPlayerView {
             durationLabel.centerYAnchor.constraint(
                 equalTo: fullscreenButton.centerYAnchor
             ),
-            durationLabel.trailingAnchor.constraint(
-                equalTo: fullscreenButton.leadingAnchor,
-                constant: -8
+            durationLabel.leadingAnchor.constraint(
+                equalTo: currentTimeLabel.trailingAnchor,
+                constant: 14
             )
         ])
     }

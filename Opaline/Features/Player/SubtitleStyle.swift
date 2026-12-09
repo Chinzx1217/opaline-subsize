@@ -27,6 +27,8 @@ enum SubtitleStyle {
         "white", "yellow", "green", "cyan", "blue", "magenta", "red", "black"
     ]
 
+    static let fontKeys = ["default", "serif", "mono"]
+
     private static let colors: [UIColor] = [
         .white, .yellow, .green, .cyan, .blue, .magenta, .red, .black
     ]
@@ -35,6 +37,30 @@ enum SubtitleStyle {
     static var followsSystem: Bool {
         get { defaults.object(forKey: "subtitleFollowSystem") as? Bool ?? true }
         set { defaults.set(newValue, forKey: "subtitleFollowSystem") }
+    }
+
+    static var isBold: Bool {
+        get { defaults.object(forKey: "subtitleBold") as? Bool ?? true }
+        set { defaults.set(newValue, forKey: "subtitleBold") }
+    }
+
+    static var fontIndex: Int {
+        get {
+            let stored = defaults.integer(forKey: "subtitleFont")
+            return min(max(stored, 0), fontKeys.count - 1)
+        }
+        set { defaults.set(newValue, forKey: "subtitleFont") }
+    }
+
+    private static var ownFont: UIFont {
+        let size = baseFontSize * CGFloat(sizeScale)
+        let names = isBold
+            ? ["", "Georgia-Bold", "Menlo-Bold"]
+            : ["", "Georgia", "Menlo-Regular"]
+        if fontIndex > 0, let font = UIFont(name: names[fontIndex], size: size) {
+            return font
+        }
+        return UIFont.systemFont(ofSize: size, weight: isBold ? .semibold : .regular)
     }
 
     static var sizeScale: Double {
@@ -69,9 +95,7 @@ enum SubtitleStyle {
 
     private static var ownAppearance: SubtitleAppearance {
         SubtitleAppearance(
-            font: UIFont.systemFont(
-                ofSize: baseFontSize * CGFloat(sizeScale), weight: .semibold
-            ),
+            font: ownFont,
             textColor: colors[colorIndex],
             backgroundColor: UIColor.black.withAlphaComponent(
                 CGFloat(backgroundOpacity)
@@ -118,6 +142,10 @@ enum SubtitleStyle {
 
     static func percentTitle(_ value: Double) -> String {
         "\(Int((value * 100).rounded()))%"
+    }
+
+    static func fontTitle(_ index: Int) -> String {
+        ("subtitles.font." + fontKeys[index]).localized
     }
 
     static func colorTitle(_ index: Int) -> String {

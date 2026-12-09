@@ -12,6 +12,7 @@ final class VideoSeekBar: UIControl {
     private let segmentsView = UIView()
     private let progressView = UIView()
     private let thumbView    = UIView()
+    let gapsView = ChapterGapsView()
 
     private var progress: Double = 0
     private var buffer: Double   = 0
@@ -65,6 +66,7 @@ final class VideoSeekBar: UIControl {
             x: trackWidth * CGFloat(progress),
             y: bounds.height / 2
         )
+        gapsView.frame = CGRect(x: 0, y: barY, width: trackWidth, height: 4)
         layoutSegmentViews()
     }
 
@@ -159,6 +161,7 @@ final class VideoSeekBar: UIControl {
         addSubview(bufferView)
         addSubview(segmentsView)
         addSubview(progressView)
+        addSubview(gapsView)
         addSubview(thumbView)
     }
 

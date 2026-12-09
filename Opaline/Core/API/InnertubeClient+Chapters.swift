@@ -9,7 +9,16 @@ extension InnertubeClient {
     static func parseChapters(_ json: [String: Any]) -> [VideoChapter] {
         var bar: [VideoChapter] = []
         var list: [VideoChapter] = []
-        collectChapters(in: json, bar: &bar, list: &list, depth: 0)
+        // Where chapters live; the whole response only when they are not there.
+        for key in ["playerOverlays", "engagementPanels"] {
+            if let part = json[key] {
+                collectChapters(in: part, bar: &bar, list: &list, depth: 0)
+            }
+        }
+        if bar.count < 2, list.count < 2 {
+            (bar, list) = ([], [])
+            collectChapters(in: json, bar: &bar, list: &list, depth: 0)
+        }
         let found = bar.count >= 2 ? bar : list
         var seen = Set<Int>()
         let unique = found
@@ -58,7 +67,8 @@ extension InnertubeClient {
         else {
             return nil
         }
-        return VideoChapter(start: millis / 1_000, title: title)
+        let picture = extractThumbnailURL(from: renderer["thumbnail"])
+        return VideoChapter(start: millis / 1_000, title: title, thumbnailURL: picture)
     }
 
     private static func listChapter(_ value: Any?) -> VideoChapter? {
@@ -69,8 +79,9 @@ extension InnertubeClient {
         }
         let endpoint = (renderer["onTap"] as? [String: Any])?["watchEndpoint"]
             as? [String: Any]
+        let picture = extractThumbnailURL(from: renderer["thumbnail"])
         if let start = number(endpoint?["startTimeSeconds"]) {
-            return VideoChapter(start: start, title: title)
+            return VideoChapter(start: start, title: title, thumbnailURL: picture)
         }
         guard let stamp = simpleText(from: renderer["timeDescription"]) else {
             return nil
@@ -80,7 +91,7 @@ extension InnertubeClient {
             return nil
         }
         let start = parts.compactMap { $0 }.reduce(0) { $0 * 60 + $1 }
-        return VideoChapter(start: start, title: title)
+        return VideoChapter(start: start, title: title, thumbnailURL: picture)
     }
 }
 

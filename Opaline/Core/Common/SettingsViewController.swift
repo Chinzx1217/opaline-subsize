@@ -13,7 +13,7 @@ final class SettingsViewController: UIViewController {
         case backgroundPlayback, pipEnabled, hideStatusBar
         case downloadQuality, downloadComments, downloadCaptions
         case subtitleFollowSystem, subtitleSize, subtitleColor
-        case subtitleBackground, subtitleEdge
+        case subtitleBackground, subtitleEdge, subtitleBold, subtitleFont, pageSubtitleStyle
         case padFullscreen, hideRelated, translateLanguage, miniPlayerStyle, swipeLevels
         case channelSpeed, limit30fps, holdSpeed, dragSeek, volumeBalance, rememberSpeed
         case showShorts, shortsPlayer, shortsGrouping
@@ -36,7 +36,7 @@ final class SettingsViewController: UIViewController {
     }
     enum Page {
         case root, appearance, language, playback, shorts
-        case sponsorBlock, cache, debug, downloads
+        case sponsorBlock, cache, debug, downloads, subtitleStyle
     }
     struct Section {
         let header: String?
@@ -193,7 +193,7 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
         }
         switch row {
         case .pageAppearance, .pageLanguage, .pagePlayback, .pageShorts,
-             .pageSponsorBlock, .pageCache, .pageDebug, .pageDownloads:
+             .pageSponsorBlock, .pageCache, .pageDebug, .pageDownloads, .pageSubtitleStyle:
             return UITableViewCell()  // unreachable: makePageCell handles these
         case .theme:
             return makeThemeCell()
@@ -242,7 +242,7 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
                 value: DownloadPreferences.captionsDisplayName
             )
         case .subtitleFollowSystem, .subtitleSize, .subtitleColor,
-             .subtitleBackground, .subtitleEdge:
+             .subtitleBackground, .subtitleEdge, .subtitleBold, .subtitleFont:
             return makeSubtitleCell(row)
         case .padFullscreen, .hideRelated, .channelSpeed, .limit30fps,
              .swipeLevels, .dragSeek, .volumeBalance, .rememberSpeed:

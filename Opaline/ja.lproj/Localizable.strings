@@ -616,3 +616,19 @@
 "settings.row.volumeBalance" = "音量を一定に（大きい動画を下げる）";
 /* Added options */
 "settings.row.rememberSpeed" = "再生速度を記憶";
+/* Added options */
+"settings.row.subtitleStyle" = "字幕のスタイル";
+/* Added options */
+"settings.footer.subtitleStyle" = "「システムに従う」がオフのとき、ここのスタイルが使われます。";
+/* Added options */
+"settings.row.subtitleBold" = "太字";
+/* Added options */
+"settings.row.subtitleFont" = "フォント";
+/* Added options */
+"subtitles.font.default" = "標準";
+/* Added options */
+"subtitles.font.serif" = "セリフ";
+/* Added options */
+"subtitles.font.mono" = "等幅";
+/* Added options */
+"auth.qrHint" = "スマホで読み取るとコードが入力済みで開きます";

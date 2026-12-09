@@ -18,6 +18,7 @@ extension AuthViewController {
     func handleDeviceCode(_ code: OAuthClient.DeviceCodeResponse) {
         codeLabel.text = code.userCode
         verificationURL = URL(string: code.verificationURL)
+        updateQRCode()
         showCodeControls(true)
         openButton.setTitle("auth.openDevicePage".localized, for: .normal)
         statusLabel.text = "auth.waiting".localized
@@ -78,6 +79,7 @@ extension AuthViewController {
     func requestNewCode() {
         codeLabel.text = nil
         verificationURL = nil
+        updateQRCode()
         showCodeControls(false)
         statusLabel.text = "auth.fetchingCode".localized
         spinner.startAnimating()
