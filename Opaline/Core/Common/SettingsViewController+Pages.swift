@@ -142,9 +142,13 @@ extension SettingsViewController {
                 rows: [
                     .backgroundPlayback, .pipEnabled,
                     .autoZoomToFill, .hideStatusBar,
-                    .autoplayEnabled, .autoplayMixEnabled,
-                    .subtitleSize
+                    .autoplayEnabled, .autoplayMixEnabled
                 ]
+            ),
+            Section(
+                header: "player.menu.subtitles".localized,
+                footer: "settings.footer.subtitles".localized,
+                rows: subtitleRows
             ),
             Section(
                 header: "settings.section.ryd".localized,

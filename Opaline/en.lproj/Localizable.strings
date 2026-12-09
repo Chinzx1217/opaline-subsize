@@ -600,3 +600,35 @@
 "player.subtitles.size" = "Subtitle size";
 /* Subtitle size choice: use the system caption style's size */
 "player.subtitles.sizeSystem" = "Follow system";
+/* Subtitle style settings */
+"settings.row.subtitleFollowSystem" = "Follow system caption style";
+/* Subtitle style settings */
+"settings.row.subtitleColor" = "Text color";
+/* Subtitle style settings */
+"settings.row.subtitleBackground" = "Background";
+/* Subtitle style settings */
+"settings.row.subtitleEdge" = "Text edge";
+/* Subtitle style settings */
+"settings.footer.subtitles" = "The system style is set in Settings → Accessibility → Subtitles & Captioning. Turn this off to choose your own. Changes apply the next time subtitles are turned on.";
+/* Subtitle style settings */
+"subtitles.color.white" = "White";
+/* Subtitle style settings */
+"subtitles.color.yellow" = "Yellow";
+/* Subtitle style settings */
+"subtitles.color.green" = "Green";
+/* Subtitle style settings */
+"subtitles.color.cyan" = "Cyan";
+/* Subtitle style settings */
+"subtitles.color.blue" = "Blue";
+/* Subtitle style settings */
+"subtitles.color.magenta" = "Magenta";
+/* Subtitle style settings */
+"subtitles.color.red" = "Red";
+/* Subtitle style settings */
+"subtitles.color.black" = "Black";
+/* Subtitle style settings */
+"subtitles.edge.none" = "None";
+/* Subtitle style settings */
+"subtitles.edge.outline" = "Outline";
+/* Subtitle style settings */
+"subtitles.edge.shadow" = "Shadow";

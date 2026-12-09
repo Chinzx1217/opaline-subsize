@@ -4,8 +4,7 @@ import UIKit
 
 extension WatchViewController {
     func showSubtitlePicker() {
-        // First: a long language list scrolls, and a last row would hide.
-        var items: [PlayerMenuItem] = [subtitleSizeMenuItem()]
+        var items: [PlayerMenuItem] = []
         if activeSubtitleLanguage != nil {
             items.append(
                 PlayerMenuItem(
@@ -27,32 +26,6 @@ extension WatchViewController {
         }
         presentPlayerMenu(
             title: "player.menu.subtitles".localized, items: items
-        )
-    }
-
-    /// Opens the size choices once the subtitle menu has gone.
-    private func subtitleSizeMenuItem() -> PlayerMenuItem {
-        PlayerMenuItem(
-            title: "player.subtitles.size".localized
-        ) { [weak self] in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                self?.showSubtitleSizePicker()
-            }
-        }
-    }
-
-    private func showSubtitleSizePicker() {
-        let current = SubtitleSize.stored
-        let items = SubtitleSize.choices.map { choice -> PlayerMenuItem in
-            let mark = choice == current ? "✓ " : ""
-            let title = mark + SubtitleSize.title(choice)
-            return PlayerMenuItem(title: title) { [weak self] in
-                SubtitleSize.stored = choice
-                self?.videoPlayerView?.applySubtitleSize()
-            }
-        }
-        presentPlayerMenu(
-            title: "player.subtitles.size".localized, items: items
         )
     }
 

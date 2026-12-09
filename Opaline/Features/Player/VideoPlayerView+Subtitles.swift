@@ -1,53 +1,38 @@
-import MediaAccessibility
 import UIKit
-
-// MARK: - Subtitle Size
-
-/// Subtitle text size as a multiple of the base size: the one picked in the
-/// subtitle menu, or (0, the default) the size of the system's caption style
-/// (Settings → Accessibility → Subtitles & Captioning).
-enum SubtitleSize {
-    static let key = "subtitleSizeScale"
-    static let baseFontSize: CGFloat = 16
-    static let choices: [Double] = [0, 1, 1.5, 2, 2.5, 3]
-
-    static var stored: Double {
-        get { UserDefaults.standard.double(forKey: key) }
-        set { UserDefaults.standard.set(newValue, forKey: key) }
-    }
-
-    static var scale: CGFloat {
-        let own = stored
-        if own > 0 {
-            return CGFloat(own)
-        }
-        let system = MACaptionAppearanceGetRelativeCharacterSize(.user, nil)
-        return min(max(system, 0.5), 4)
-    }
-
-    static func title(_ choice: Double) -> String {
-        if choice > 0 {
-            return "\(Int(choice * 100))%"
-        }
-        return "player.subtitles.sizeSystem".localized
-    }
-}
 
 // MARK: - Subtitle Display
 
 extension VideoPlayerView {
     func setSubtitleCues(_ cues: [SubtitleCue]) {
         subtitleCues = cues
-        applySubtitleSize()
+        applySubtitleStyle()
     }
 
-    func applySubtitleSize() {
-        let size = SubtitleSize.baseFontSize * SubtitleSize.scale
-        if subtitleLabel.font.pointSize != size {
-            subtitleLabel.font = UIFont.systemFont(
-                ofSize: size, weight: .semibold
-            )
+    /// Font, colours and edge of the subtitle line (see `SubtitleStyle`).
+    func applySubtitleStyle() {
+        let style = SubtitleStyle.current
+        subtitleLabel.font = style.font
+        subtitleLabel.textColor = style.textColor
+        subtitleLabel.backgroundColor = style.backgroundColor
+        subtitleLabel.shadowColor = style.edge == .shadow ? UIColor.black : nil
+        subtitleLabel.shadowOffset = CGSize(width: 1.5, height: 1.5)
+    }
+
+    private func showSubtitleText(_ text: String) {
+        let style = SubtitleStyle.current
+        guard style.edge == .outline else {
+            subtitleLabel.text = text
+            return
         }
+        subtitleLabel.attributedText = NSAttributedString(
+            string: text,
+            attributes: [
+                .font: style.font,
+                .foregroundColor: style.textColor,
+                .strokeColor: UIColor.black,
+                .strokeWidth: -3.0
+            ]
+        )
     }
 
     func clearSubtitles() {
@@ -67,7 +52,7 @@ extension VideoPlayerView {
         let cue = activeCue(at: time)
         if let cue {
             if subtitleLabel.text != cue.text {
-                subtitleLabel.text = cue.text
+                showSubtitleText(cue.text)
             }
             if subtitleLabel.isHidden {
                 subtitleLabel.isHidden = false

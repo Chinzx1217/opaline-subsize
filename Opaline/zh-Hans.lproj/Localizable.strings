@@ -544,3 +544,35 @@
 "player.subtitles.size" = "字幕大小";
 /* Subtitle size choice: use the system caption style's size */
 "player.subtitles.sizeSystem" = "跟随系统";
+/* Subtitle style settings */
+"settings.row.subtitleFollowSystem" = "跟随系统字幕样式";
+/* Subtitle style settings */
+"settings.row.subtitleColor" = "文字颜色";
+/* Subtitle style settings */
+"settings.row.subtitleBackground" = "背景";
+/* Subtitle style settings */
+"settings.row.subtitleEdge" = "文字边缘";
+/* Subtitle style settings */
+"settings.footer.subtitles" = "系统样式在「设置 → 辅助功能 → 字幕与隐藏式字幕」里调。关掉这一项可以自己选。改动在下次打开字幕时生效。";
+/* Subtitle style settings */
+"subtitles.color.white" = "白色";
+/* Subtitle style settings */
+"subtitles.color.yellow" = "黄色";
+/* Subtitle style settings */
+"subtitles.color.green" = "绿色";
+/* Subtitle style settings */
+"subtitles.color.cyan" = "青色";
+/* Subtitle style settings */
+"subtitles.color.blue" = "蓝色";
+/* Subtitle style settings */
+"subtitles.color.magenta" = "洋红";
+/* Subtitle style settings */
+"subtitles.color.red" = "红色";
+/* Subtitle style settings */
+"subtitles.color.black" = "黑色";
+/* Subtitle style settings */
+"subtitles.edge.none" = "无";
+/* Subtitle style settings */
+"subtitles.edge.outline" = "描边";
+/* Subtitle style settings */
+"subtitles.edge.shadow" = "阴影";

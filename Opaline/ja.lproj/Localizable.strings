@@ -544,3 +544,35 @@
 "player.subtitles.size" = "字幕サイズ";
 /* Subtitle size choice: use the system caption style's size */
 "player.subtitles.sizeSystem" = "システムに合わせる";
+/* Subtitle style settings */
+"settings.row.subtitleFollowSystem" = "システムの字幕スタイルに合わせる";
+/* Subtitle style settings */
+"settings.row.subtitleColor" = "文字の色";
+/* Subtitle style settings */
+"settings.row.subtitleBackground" = "背景";
+/* Subtitle style settings */
+"settings.row.subtitleEdge" = "文字の縁";
+/* Subtitle style settings */
+"settings.footer.subtitles" = "システムのスタイルは「設定 → アクセシビリティ → 標準字幕とバリアフリー字幕」で変更できます。オフにすると自分で選べます。変更は次に字幕をオンにしたときに反映されます。";
+/* Subtitle style settings */
+"subtitles.color.white" = "白";
+/* Subtitle style settings */
+"subtitles.color.yellow" = "黄";
+/* Subtitle style settings */
+"subtitles.color.green" = "緑";
+/* Subtitle style settings */
+"subtitles.color.cyan" = "シアン";
+/* Subtitle style settings */
+"subtitles.color.blue" = "青";
+/* Subtitle style settings */
+"subtitles.color.magenta" = "マゼンタ";
+/* Subtitle style settings */
+"subtitles.color.red" = "赤";
+/* Subtitle style settings */
+"subtitles.color.black" = "黒";
+/* Subtitle style settings */
+"subtitles.edge.none" = "なし";
+/* Subtitle style settings */
+"subtitles.edge.outline" = "縁取り";
+/* Subtitle style settings */
+"subtitles.edge.shadow" = "影";

@@ -1,0 +1,127 @@
+import UIKit
+
+// MARK: - Subtitle style settings
+
+extension SettingsViewController {
+    /// The own choices show only while the system style is not followed.
+    var subtitleRows: [Row] {
+        if SubtitleStyle.followsSystem {
+            return [.subtitleFollowSystem]
+        }
+        return [
+            .subtitleFollowSystem, .subtitleSize, .subtitleColor,
+            .subtitleBackground, .subtitleEdge
+        ]
+    }
+
+    func makeSubtitleCell(_ row: Row) -> UITableViewCell {
+        if let info = subtitleRowInfo(row) {
+            return makeDisclosureCell(info.title.localized, value: info.value)
+        }
+        return makeToggleCell(
+            "settings.row.subtitleFollowSystem".localized,
+            isOn: SubtitleStyle.followsSystem
+        ) { [weak self] isOn in
+            SubtitleStyle.followsSystem = isOn
+            self?.reloadTable()
+        }
+    }
+
+    func handleSubtitleSelection(_ row: Row) -> Bool {
+        switch row {
+        case .subtitleSize:
+            pickSubtitleSize()
+        case .subtitleColor:
+            pickSubtitleColor()
+        case .subtitleBackground:
+            pickSubtitleBackground()
+        case .subtitleEdge:
+            pickSubtitleEdge()
+        default:
+            return false
+        }
+        return true
+    }
+
+    private func subtitleRowInfo(_ row: Row) -> (title: String, value: String)? {
+        switch row {
+        case .subtitleSize:
+            let value = SubtitleStyle.percentTitle(SubtitleStyle.sizeScale)
+            return ("player.subtitles.size", value)
+        case .subtitleColor:
+            let value = SubtitleStyle.colorTitle(SubtitleStyle.colorIndex)
+            return ("settings.row.subtitleColor", value)
+        case .subtitleBackground:
+            let value = SubtitleStyle.percentTitle(SubtitleStyle.backgroundOpacity)
+            return ("settings.row.subtitleBackground", value)
+        case .subtitleEdge:
+            let value = SubtitleStyle.edgeTitle(SubtitleStyle.edge)
+            return ("settings.row.subtitleEdge", value)
+        default:
+            return nil
+        }
+    }
+
+    private func pickSubtitleSize() {
+        let choices = SubtitleStyle.sizeChoices
+        showSubtitleChoices(
+            "player.subtitles.size",
+            titles: choices.map { SubtitleStyle.percentTitle($0) }
+        ) { index in
+            SubtitleStyle.sizeScale = choices[index]
+        }
+    }
+
+    private func pickSubtitleColor() {
+        let titles = SubtitleStyle.colorKeys.indices.map {
+            SubtitleStyle.colorTitle($0)
+        }
+        showSubtitleChoices("settings.row.subtitleColor", titles: titles) { index in
+            SubtitleStyle.colorIndex = index
+        }
+    }
+
+    private func pickSubtitleBackground() {
+        let choices = SubtitleStyle.opacityChoices
+        showSubtitleChoices(
+            "settings.row.subtitleBackground",
+            titles: choices.map { SubtitleStyle.percentTitle($0) }
+        ) { index in
+            SubtitleStyle.backgroundOpacity = choices[index]
+        }
+    }
+
+    private func pickSubtitleEdge() {
+        let choices = SubtitleStyle.Edge.allCases
+        showSubtitleChoices(
+            "settings.row.subtitleEdge",
+            titles: choices.map { SubtitleStyle.edgeTitle($0) }
+        ) { index in
+            SubtitleStyle.edge = choices[index]
+        }
+    }
+
+    private func showSubtitleChoices(
+        _ titleKey: String,
+        titles: [String],
+        apply: @escaping (Int) -> Void
+    ) {
+        let sheet = UIAlertController(
+            title: titleKey.localized,
+            message: nil,
+            preferredStyle: .actionSheet
+        )
+        for (index, title) in titles.enumerated() {
+            let action = UIAlertAction(title: title, style: .default) { [weak self] _ in
+                apply(index)
+                self?.reloadTable()
+            }
+            sheet.addAction(action)
+        }
+        sheet.addAction(
+            UIAlertAction(title: "common.cancel".localized, style: .cancel)
+        )
+        configureCenteredPopover(sheet)
+        present(sheet, animated: true)
+    }
+}

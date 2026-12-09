@@ -12,7 +12,8 @@ final class SettingsViewController: UIViewController {
         case quality, qualityCellular
         case backgroundPlayback, pipEnabled, hideStatusBar
         case downloadQuality, downloadComments, downloadCaptions
-        case subtitleSize
+        case subtitleFollowSystem, subtitleSize, subtitleColor
+        case subtitleBackground, subtitleEdge
         case showShorts, shortsPlayer, shortsGrouping
         case autoZoomToFill
         case autoplayEnabled, autoplayMixEnabled
@@ -238,11 +239,9 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
                 "settings.row.downloadCaptions".localized,
                 value: DownloadPreferences.captionsDisplayName
             )
-        case .subtitleSize:
-            return makeDisclosureCell(
-                "player.subtitles.size".localized,
-                value: SubtitleSize.title(SubtitleSize.stored)
-            )
+        case .subtitleFollowSystem, .subtitleSize, .subtitleColor,
+             .subtitleBackground, .subtitleEdge:
+            return makeSubtitleCell(row)
         case .backgroundPlayback:
             let bgOn = BackgroundPlaybackService.isEnabled
             return makeToggleCell(
@@ -424,7 +423,7 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
             handleDebugSelection, handleThemeSelection,
             handleLanguageSelection, handleAutoDubSelection,
             handleNotificationsSelection, handleAboutSelection,
-            handleDownloadSelection,
+            handleDownloadSelection, handleSubtitleSelection,
             handleGeneralSelection
         ]
         _ = handlers.first { $0(row) }
@@ -438,8 +437,6 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
             showDownloadCommentsPicker()
         case .downloadCaptions:
             showDownloadCaptionsPicker()
-        case .subtitleSize:
-            showSubtitleSizePicker()
         default:
             return false
         }

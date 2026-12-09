@@ -42,21 +42,6 @@ extension SettingsViewController {
         )
     }
 
-    /// Applies from the next subtitle track that loads.
-    func showSubtitleSizePicker() {
-        let sheet = makeSheet("player.subtitles.size")
-        for choice in SubtitleSize.choices {
-            addChoice(
-                SubtitleSize.title(choice),
-                to: sheet,
-                isSelected: choice == SubtitleSize.stored
-            ) {
-                SubtitleSize.stored = choice
-            }
-        }
-        present(sheet)
-    }
-
     private func makeSheet(_ titleKey: String) -> UIAlertController {
         UIAlertController(
             title: titleKey.localized,
