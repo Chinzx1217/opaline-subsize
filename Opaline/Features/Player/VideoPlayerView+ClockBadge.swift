@@ -101,7 +101,7 @@ extension VideoPlayerView {
         }
     }
 
-    /// Sits under the arrow and the title.
+    /// Sits under the title, starting where the title starts.
     func setupClockBadge() {
         let label = extras.clockLabel
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -109,9 +109,7 @@ extension VideoPlayerView {
         controlsView.addSubview(label)
         NSLayoutConstraint.activate([
             label.topAnchor.constraint(equalTo: extras.minimizeButton.bottomAnchor),
-            label.leadingAnchor.constraint(
-                equalTo: extras.minimizeButton.leadingAnchor, constant: 8
-            )
+            label.leadingAnchor.constraint(equalTo: extras.titleLabel.leadingAnchor)
         ])
         UIDevice.current.isBatteryMonitoringEnabled = true
         extras.clockTimer = Timer.scheduledTimer(
