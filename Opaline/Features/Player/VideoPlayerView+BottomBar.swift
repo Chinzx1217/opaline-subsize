@@ -13,6 +13,7 @@ extension VideoPlayerView {
         activateBottomBarConstraints()
         setupBadges()
         styleQualityButton()
+        setupCommentsButton()
         setupTitleRow()
         setupClockBadge()
         applyControlScale()

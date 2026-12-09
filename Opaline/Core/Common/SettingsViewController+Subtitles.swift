@@ -11,7 +11,9 @@ extension SettingsViewController {
         .swipeLevels: (PlayerOptions.swipeLevelsKey, "settings.row.swipeLevels"),
         .dragSeek: (PlayerOptions.dragSeekKey, "settings.row.dragSeek"),
         .volumeBalance: (VolumeBalance.enabledKey, "settings.row.volumeBalance"),
-        .rememberSpeed: (PlayerOptions.rememberSpeedKey, "settings.row.rememberSpeed")
+        .rememberSpeed: (PlayerOptions.rememberSpeedKey, "settings.row.rememberSpeed"),
+        .commentsLeft: (PanelSide.commentsLeftKey, "settings.row.commentsLeft"),
+        .chaptersLeft: (PanelSide.chaptersLeftKey, "settings.row.chaptersLeft")
     ]
 
     /// The style page first, then the switch that hands the look over to

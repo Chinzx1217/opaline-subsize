@@ -85,6 +85,21 @@ extension WatchViewController {
         dismissSheet()
     }
 
+    /// Off the page at once, with no slide: the panel is about to be shown
+    /// somewhere else.
+    func dropSheetNow() {
+        guard presentedSheet != nil else {
+            return
+        }
+        presentedSheet = nil
+        sheetView?.isHidden = true
+        detachSheet()
+        sheetView = nil
+        relatedCollectionView.isHidden = false
+        updateQueueBar()
+        view.setNeedsLayout()
+    }
+
     private func dismissSheet() {
         UIView.animate(
             withDuration: 0.22,

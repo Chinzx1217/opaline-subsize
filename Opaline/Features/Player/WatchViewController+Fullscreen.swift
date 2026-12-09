@@ -73,6 +73,7 @@ extension WatchViewController {
     }
 
     func exitFullscreen(playerView: VideoPlayerView, animated: Bool = true) {
+        closeFullscreenComments()
         guard let window = view.window,
               let snap = fullscreenSnapshot else {
             return
@@ -105,6 +106,7 @@ extension WatchViewController {
         playerView: VideoPlayerView,
         snapshot: FullscreenSnapshot
     ) {
+        closeFullscreenComments()
         playerView.removeFromSuperview()
         let sv = snapshot.superview
         playerView.transform = .identity

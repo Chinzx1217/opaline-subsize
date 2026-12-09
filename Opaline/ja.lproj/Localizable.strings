@@ -638,3 +638,7 @@
 "settings.shortsQuality.same" = "動画と同じ";
 /* Added options */
 "settings.row.controlScale" = "プレーヤーのボタンサイズ";
+/* Added options */
+"settings.row.commentsLeft" = "全画面のコメントパネルを左側に表示";
+/* Added options */
+"settings.row.chaptersLeft" = "チャプター一覧を左側に表示";

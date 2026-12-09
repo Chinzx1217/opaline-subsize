@@ -21,6 +21,8 @@ final class PlayerExtrasState {
     let minimizeButton = UIButton(type: .custom)
     let titleLabel = UILabel()
     var onMinimize: (() -> Void)?
+    let commentsButton = UIButton(type: .custom)
+    var onComments: (() -> Void)?
     var clockTimer: Timer?
     var clockKey = ""
     /// The size the controls were last drawn at (see ControlScale).

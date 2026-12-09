@@ -21,9 +21,7 @@ extension WatchViewController {
             playerView.onChapterTapped = { [weak self] in
                 self?.showChapterPicker()
             }
-            playerView.extras.onMinimize = { [weak self] in
-                self?.minimizePlayer()
-            }
+            wireFullscreenExtras(playerView)
         }
         if playerView.extras.chapterMarks != pageChapters {
             playerView.setChapters(pageChapters)

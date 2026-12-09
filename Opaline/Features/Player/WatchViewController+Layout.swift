@@ -336,6 +336,7 @@ extension WatchViewController {
             )
         }
         cv.addSubview(commentsStackView)
+        addCommentsTapArea()
         setupCommentsTableView()
         setupCommentsPanel()
         setupQueueBar()

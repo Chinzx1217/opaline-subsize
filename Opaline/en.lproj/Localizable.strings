@@ -694,3 +694,7 @@
 "settings.shortsQuality.same" = "Same as videos";
 /* Added options */
 "settings.row.controlScale" = "Player button size";
+/* Added options */
+"settings.row.commentsLeft" = "Fullscreen comments on the left side";
+/* Added options */
+"settings.row.chaptersLeft" = "Chapter list on the left side";

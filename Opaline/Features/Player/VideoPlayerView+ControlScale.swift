@@ -28,7 +28,7 @@ extension VideoPlayerView {
         [
             settingsButton, pipButton, ccButton, speedButton, audioOnlyButton, loopButton,
             rewindButton, playPauseButton, forwardButton, fullscreenButton,
-            extras.minimizeButton
+            extras.minimizeButton, extras.commentsButton
         ]
     }
 

@@ -78,7 +78,7 @@ extension VideoPlayerView {
             title.centerYAnchor.constraint(equalTo: button.centerYAnchor),
             title.leadingAnchor.constraint(equalTo: button.trailingAnchor, constant: 4),
             title.trailingAnchor.constraint(
-                lessThanOrEqualTo: loopButton.leadingAnchor, constant: -12
+                lessThanOrEqualTo: extras.commentsButton.leadingAnchor, constant: -12
             )
         ])
     }
@@ -86,7 +86,7 @@ extension VideoPlayerView {
     func setOverlayTitle(_ text: String) {
         let title = extras.titleLabel
         title.isHidden = !isFullscreen
-        extras.minimizeButton.isHidden = !isFullscreen
+        setFullscreenButtons(hidden: !isFullscreen)
         if title.text != text {
             title.text = text
         }
@@ -129,7 +129,7 @@ extension VideoPlayerView {
     private func refreshClockBadge() {
         let label = extras.clockLabel
         label.isHidden = !isFullscreen
-        extras.minimizeButton.isHidden = label.isHidden
+        setFullscreenButtons(hidden: label.isHidden)
         guard isFullscreen, controlsVisible else {
             return
         }

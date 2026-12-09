@@ -47,9 +47,9 @@ final class ChapterCell: UITableViewCell {
     }
 }
 
-/// The chapter list, slid in over the right side of the picture: the video
-/// keeps its size and keeps playing underneath. The arrow, a tap outside
-/// or a swipe to the right closes it.
+/// The chapter list, slid in over one side of the picture (the right,
+/// unless Settings says left): the video keeps its size and keeps playing
+/// underneath. The arrow, a tap outside or a swipe to the edge closes it.
 final class ChapterPanelView: UIView, UITableViewDataSource {
     private let panel = UIView()
     private let header = UILabel()
@@ -60,6 +60,12 @@ final class ChapterPanelView: UIView, UITableViewDataSource {
     private let chapters: [VideoChapter]
     private var currentIndex: Int
     private let onPick: (Double) -> Void
+    private let isLeft = PanelSide.chaptersOnLeft
+
+    private var hiddenTransform: CGAffineTransform {
+        let width = panel.bounds.width
+        return CGAffineTransform(translationX: isLeft ? -width : width, y: 0)
+    }
 
     private init(
         chapters: [VideoChapter],
@@ -96,14 +102,16 @@ final class ChapterPanelView: UIView, UITableViewDataSource {
     }
 
     /// A chevron pointing the way the panel leaves.
-    private static func arrowIcon() -> UIImage {
+    private static func arrowIcon(pointsLeft: Bool) -> UIImage {
         let size = CGSize(width: 22, height: 22)
+        let near: CGFloat = pointsLeft ? 14 : 8
+        let far: CGFloat = pointsLeft ? 7.5 : 14.5
         let image = UIGraphicsImageRenderer(size: size).image { _ in
             UIColor.white.setStroke()
             let path = UIBezierPath()
-            path.move(to: CGPoint(x: 8, y: 4.5))
-            path.addLine(to: CGPoint(x: 14.5, y: 11))
-            path.addLine(to: CGPoint(x: 8, y: 17.5))
+            path.move(to: CGPoint(x: near, y: 4.5))
+            path.addLine(to: CGPoint(x: far, y: 11))
+            path.addLine(to: CGPoint(x: near, y: 17.5))
             path.lineWidth = 2
             path.lineCapStyle = .round
             path.lineJoinStyle = .round
@@ -120,9 +128,10 @@ final class ChapterPanelView: UIView, UITableViewDataSource {
         }
         let width = min(360, max(250, bounds.width * 0.44))
         let height = bounds.height
-        panel.frame = CGRect(x: bounds.width - width, y: 0, width: width, height: height)
-        closeButton.frame = CGRect(x: 2, y: 0, width: 44, height: 46)
-        header.frame = CGRect(x: 46, y: 0, width: width - 58, height: 46)
+        let panelX = isLeft ? 0 : bounds.width - width
+        panel.frame = CGRect(x: panelX, y: 0, width: width, height: height)
+        closeButton.frame = CGRect(x: isLeft ? width - 46 : 2, y: 0, width: 44, height: 46)
+        header.frame = CGRect(x: isLeft ? 14 : 46, y: 0, width: width - 60, height: 46)
         divider.frame = CGRect(x: 0, y: 46, width: width, height: 0.5)
         table.frame = CGRect(x: 0, y: 46.5, width: width, height: height - 46.5)
     }
@@ -148,20 +157,22 @@ final class ChapterPanelView: UIView, UITableViewDataSource {
         addSubview(backdrop)
         panel.backgroundColor = UIColor(white: 0.07, alpha: 0.95)
         panel.layer.cornerRadius = 14
-        panel.layer.maskedCorners = [.layerMinXMinYCorner, .layerMinXMaxYCorner]
+        panel.layer.maskedCorners = isLeft
+            ? [.layerMaxXMinYCorner, .layerMaxXMaxYCorner]
+            : [.layerMinXMinYCorner, .layerMinXMaxYCorner]
         panel.clipsToBounds = true
         addSubview(panel)
         header.text = "player.menu.chapters".localized
         header.textColor = .white
         header.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
-        closeButton.setImage(Self.arrowIcon(), for: .normal)
+        closeButton.setImage(Self.arrowIcon(pointsLeft: isLeft), for: .normal)
         closeButton.addTarget(self, action: #selector(close), for: .touchUpInside)
         closeButton.addTapFeedback()
         divider.backgroundColor = UIColor(white: 1, alpha: 0.14)
         let parts: [UIView] = [header, closeButton, divider, table]
         parts.forEach(panel.addSubview)
         let swipe = UISwipeGestureRecognizer(target: self, action: #selector(close))
-        swipe.direction = .right
+        swipe.direction = isLeft ? .left : .right
         panel.addGestureRecognizer(swipe)
     }
 
@@ -189,7 +200,7 @@ final class ChapterPanelView: UIView, UITableViewDataSource {
                 animated: false
             )
         }
-        panel.transform = CGAffineTransform(translationX: panel.bounds.width, y: 0)
+        panel.transform = hiddenTransform
         backdrop.alpha = 0
         UIView.animate(
             withDuration: 0.34,
@@ -224,9 +235,7 @@ final class ChapterPanelView: UIView, UITableViewDataSource {
             delay: 0,
             options: [.curveEaseIn, .beginFromCurrentState],
             animations: {
-                self.panel.transform = CGAffineTransform(
-                    translationX: self.panel.bounds.width, y: 0
-                )
+                self.panel.transform = self.hiddenTransform
                 self.backdrop.alpha = 0
             },
             completion: { _ in

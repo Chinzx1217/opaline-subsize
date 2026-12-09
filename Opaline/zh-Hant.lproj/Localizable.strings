@@ -638,3 +638,7 @@
 "settings.shortsQuality.same" = "跟影片一樣";
 /* Added options */
 "settings.row.controlScale" = "播放器按鈕大小";
+/* Added options */
+"settings.row.commentsLeft" = "全螢幕留言面板放左邊";
+/* Added options */
+"settings.row.chaptersLeft" = "章節面板放左邊";
