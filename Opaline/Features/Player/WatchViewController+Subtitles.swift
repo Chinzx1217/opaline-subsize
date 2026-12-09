@@ -4,7 +4,8 @@ import UIKit
 
 extension WatchViewController {
     func showSubtitlePicker() {
-        var items: [PlayerMenuItem] = []
+        // First: a long language list scrolls, and a last row would hide.
+        var items: [PlayerMenuItem] = [subtitleSizeMenuItem()]
         if activeSubtitleLanguage != nil {
             items.append(
                 PlayerMenuItem(
@@ -24,7 +25,6 @@ extension WatchViewController {
                 }
             )
         }
-        items.append(subtitleSizeMenuItem())
         presentPlayerMenu(
             title: "player.menu.subtitles".localized, items: items
         )
