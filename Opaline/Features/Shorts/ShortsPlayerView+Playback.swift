@@ -37,9 +37,10 @@ extension ShortsPlayerView: PlaybackContext {
 extension ShortsPlayerView {
     /// Double speed while a finger is held on the short.
     func setBoosted(_ boosted: Bool) {
-        guard player.rate > 0 else {
+        let boost = PlayerOptions.holdSpeed
+        guard player.rate > 0, boost > 0 else {
             return
         }
-        player.rate = boosted ? 2 : 1
+        player.rate = boosted ? boost : 1
     }
 }

@@ -97,12 +97,13 @@ extension VideoPlayerView {
     /// A held finger that stays put plays at 2x until it lifts or starts
     /// to drag (then it is a scrub, at the chosen speed again).
     private func beginHoldBoost() {
-        guard let player, player.rate > 0, playbackSpeed < 2 else {
+        let boost = PlayerOptions.holdSpeed
+        guard let player, player.rate > 0, playbackSpeed < boost else {
             return
         }
         holdScrub.isBoosting = true
-        player.rate = 2
-        showHUD(text: "2×")
+        player.rate = boost
+        showHUD(text: PlayerOptions.holdSpeedTitle(boost))
     }
 
     private func endHoldBoost() {

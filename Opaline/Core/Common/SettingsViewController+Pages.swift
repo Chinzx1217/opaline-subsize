@@ -144,7 +144,7 @@ extension SettingsViewController {
                     .autoZoomToFill, .hideStatusBar,
                     .autoplayEnabled, .autoplayMixEnabled,
                     .padFullscreen, .hideRelated,
-                    .channelSpeed, .limit30fps
+                    .channelSpeed, .limit30fps, .holdSpeed
                 ]
             ),
             Section(

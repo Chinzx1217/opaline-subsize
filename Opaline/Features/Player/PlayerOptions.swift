@@ -5,13 +5,27 @@ enum PlayerOptions {
     static let hideRelatedKey = "player_hideRelated"
     static let padFullscreenKey = "openFullscreenOnPad"
     static let limit30Key = "player_limit30fps"
+    static let holdSpeedChoices: [Float] = [0, 1.5, 2, 3]
+    private static let holdSpeedKey = "player_holdSpeed"
 
     static var hidesRelated: Bool {
         UserDefaults.standard.bool(forKey: hideRelatedKey)
     }
 
+    /// The speed while a finger is held on the picture; 0 turns it off.
+    static var holdSpeed: Float {
+        get { UserDefaults.standard.object(forKey: holdSpeedKey) as? Float ?? 2 }
+        set { UserDefaults.standard.set(newValue, forKey: holdSpeedKey) }
+    }
+
     static var limits30fps: Bool {
         UserDefaults.standard.bool(forKey: limit30Key)
+    }
+}
+
+extension PlayerOptions {
+    static func holdSpeedTitle(_ speed: Float) -> String {
+        speed > 0 ? String(format: "%g×", speed) : "player.subtitles.off".localized
     }
 }
 

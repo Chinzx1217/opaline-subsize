@@ -654,3 +654,5 @@
 "settings.row.channelSpeed" = "Remember speed per channel";
 /* Added options */
 "settings.row.limit30fps" = "No 60 fps (30 fps tiers only)";
+/* Added options */
+"settings.row.holdSpeed" = "Speed while holding the picture";

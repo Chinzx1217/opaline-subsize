@@ -598,3 +598,5 @@
 "settings.row.channelSpeed" = "依頻道記住播放速度";
 /* Added options */
 "settings.row.limit30fps" = "不用 60 幀（只用 30 幀畫質）";
+/* Added options */
+"settings.row.holdSpeed" = "長按畫面時的倍速";

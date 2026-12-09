@@ -72,6 +72,8 @@ extension SettingsViewController {
             pickSubtitleEdge()
         case .translateLanguage:
             pickTranslateLanguage()
+        case .holdSpeed:
+            pickHoldSpeed()
         default:
             return false
         }
@@ -92,6 +94,9 @@ extension SettingsViewController {
         case .subtitleEdge:
             let value = SubtitleStyle.edgeTitle(SubtitleStyle.edge)
             return ("settings.row.subtitleEdge", value)
+        case .holdSpeed:
+            let value = PlayerOptions.holdSpeedTitle(PlayerOptions.holdSpeed)
+            return ("settings.row.holdSpeed", value)
         default:
             return nil
         }
@@ -104,6 +109,16 @@ extension SettingsViewController {
             titles: codes.map { Self.languageName($0) }
         ) { index in
             CommentTranslator.language = codes[index]
+        }
+    }
+
+    private func pickHoldSpeed() {
+        let choices = PlayerOptions.holdSpeedChoices
+        showSubtitleChoices(
+            "settings.row.holdSpeed",
+            titles: choices.map { PlayerOptions.holdSpeedTitle($0) }
+        ) { index in
+            PlayerOptions.holdSpeed = choices[index]
         }
     }
 

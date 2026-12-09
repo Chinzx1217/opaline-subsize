@@ -598,3 +598,5 @@
 "settings.row.channelSpeed" = "チャンネルごとに速度を記憶";
 /* Added options */
 "settings.row.limit30fps" = "60fps を使わない（30fps のみ）";
+/* Added options */
+"settings.row.holdSpeed" = "長押し中の再生速度";
