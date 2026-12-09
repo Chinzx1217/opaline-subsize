@@ -28,7 +28,7 @@ extension VideoPlayerView {
             ),
             qualityButton.centerYAnchor.constraint(equalTo: row),
             qualityButton.trailingAnchor.constraint(
-                equalTo: fullscreenButton.leadingAnchor, constant: -4
+                equalTo: fullscreenButton.leadingAnchor, constant: -8
             ),
             chapterButton.centerYAnchor.constraint(equalTo: row),
             chapterButton.leadingAnchor.constraint(
@@ -38,6 +38,16 @@ extension VideoPlayerView {
                 lessThanOrEqualTo: qualityButton.leadingAnchor, constant: -8
             )
         ])
+    }
+
+    /// The quality as a pill the size of a finger, in the weight of the
+    /// buttons around it.
+    func styleQualityButton() {
+        qualityButton.titleLabel?.font = UIFont.systemFont(ofSize: 13, weight: .bold)
+        qualityButton.backgroundColor = UIColor.white.withAlphaComponent(0.2)
+        qualityButton.layer.cornerRadius = 7
+        qualityButton.contentEdgeInsets = UIEdgeInsets(top: 7, left: 11, bottom: 7, right: 11)
+        qualityButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 56).isActive = true
     }
 
     private func styleBadge(_ button: UIButton, action: Selector) {

@@ -20,16 +20,32 @@ extension WatchViewController {
             playerView.onChapterTapped = { [weak self] in
                 self?.showChapterPicker()
             }
+            playerView.extras.onMinimize = { [weak self] in
+                self?.minimizePlayer()
+            }
         }
         if playerView.extras.chapterMarks != pageChapters {
             playerView.setChapters(pageChapters)
         }
         playerView.updateChapterTitle(at: time)
+        playerView.setOverlayTitle(initialVideo.title)
         let source = playbackFacade.activeVideoSource
         playerView.setQualityTitle(source?.currentQuality?.label)
         let volume = VolumeBalance.volume(for: initialVideo.id)
         if let player = playerView.player, player.volume != volume {
             player.volume = volume
+        }
+    }
+
+    /// Down to the mini player, as dragging the page down does.
+    func minimizePlayer() {
+        var current: UIViewController? = self
+        while let controller = current {
+            if let panel = controller as? PlayerPanelViewController {
+                panel.collapse(animated: true)
+                return
+            }
+            current = controller.parent
         }
     }
 

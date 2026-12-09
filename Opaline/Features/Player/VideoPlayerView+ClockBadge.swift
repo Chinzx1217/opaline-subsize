@@ -1,6 +1,6 @@
 import UIKit
 
-// MARK: - Clock and battery, top-left of the fullscreen controls
+// MARK: - Top-left of the controls: minimise arrow, title, clock and battery
 
 /// Fullscreen hides the status bar, so the controls carry the two things
 /// it is missed for: the time of day and the battery.
@@ -36,15 +36,80 @@ extension VideoPlayerView {
         }
     }
 
+    private static func minimizeIcon() -> UIImage {
+        let size = CGSize(width: 24, height: 24)
+        let image = UIGraphicsImageRenderer(size: size).image { _ in
+            UIColor.white.setStroke()
+            let path = UIBezierPath()
+            path.move(to: CGPoint(x: 5, y: 9))
+            path.addLine(to: CGPoint(x: 12, y: 16))
+            path.addLine(to: CGPoint(x: 19, y: 9))
+            path.lineWidth = 2.2
+            path.lineCapStyle = .round
+            path.lineJoinStyle = .round
+            path.stroke()
+        }
+        return image.withRenderingMode(.alwaysOriginal)
+    }
+
+    /// The arrow minimises the player (in fullscreen it leaves fullscreen
+    /// first); the title beside it shows in fullscreen, where the page's
+    /// own title is out of sight.
+    func setupTitleRow() {
+        let button = extras.minimizeButton
+        button.setImage(Self.minimizeIcon(), for: .normal)
+        button.addTarget(self, action: #selector(minimizeTapped), for: .touchUpInside)
+        button.addTapFeedback()
+        let title = extras.titleLabel
+        title.textColor = .white
+        title.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+        title.isHidden = true
+        title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        for view in [button, title] as [UIView] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            controlsView.addSubview(view)
+        }
+        let safeArea = controlsView.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            button.centerYAnchor.constraint(equalTo: settingsButton.centerYAnchor),
+            button.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: 20),
+            button.widthAnchor.constraint(equalToConstant: 36),
+            button.heightAnchor.constraint(equalToConstant: 36),
+            title.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+            title.leadingAnchor.constraint(equalTo: button.trailingAnchor, constant: 4),
+            title.trailingAnchor.constraint(
+                lessThanOrEqualTo: loopButton.leadingAnchor, constant: -12
+            )
+        ])
+    }
+
+    func setOverlayTitle(_ text: String) {
+        let title = extras.titleLabel
+        title.isHidden = !isFullscreen
+        if title.text != text {
+            title.text = text
+        }
+    }
+
+    @objc
+    private func minimizeTapped() {
+        if isFullscreen {
+            delegate?.videoPlayerViewDidTapFullscreen(self)
+        } else {
+            extras.onMinimize?()
+        }
+    }
+
+    /// Sits under the arrow and the title.
     func setupClockBadge() {
         let label = extras.clockLabel
         label.translatesAutoresizingMaskIntoConstraints = false
         label.isHidden = true
         controlsView.addSubview(label)
         NSLayoutConstraint.activate([
-            label.centerYAnchor.constraint(equalTo: settingsButton.centerYAnchor),
+            label.topAnchor.constraint(equalTo: extras.minimizeButton.bottomAnchor),
             label.leadingAnchor.constraint(
-                equalTo: controlsView.safeAreaLayoutGuide.leadingAnchor, constant: 28
+                equalTo: extras.minimizeButton.leadingAnchor, constant: 8
             )
         ])
         UIDevice.current.isBatteryMonitoringEnabled = true

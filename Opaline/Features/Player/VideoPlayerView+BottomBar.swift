@@ -12,6 +12,8 @@ extension VideoPlayerView {
         addBottomBarSubviews()
         activateBottomBarConstraints()
         setupBadges()
+        styleQualityButton()
+        setupTitleRow()
         setupClockBadge()
     }
 

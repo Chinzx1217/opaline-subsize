@@ -18,6 +18,9 @@ final class PlayerExtrasState {
     /// The video the subtitle lines on screen belong to.
     var subtitleVideoId: String?
     let clockLabel = UILabel()
+    let minimizeButton = UIButton(type: .custom)
+    let titleLabel = UILabel()
+    var onMinimize: (() -> Void)?
     var clockTimer: Timer?
     var clockKey = ""
 }
