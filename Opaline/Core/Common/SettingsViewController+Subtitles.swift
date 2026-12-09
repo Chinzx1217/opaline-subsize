@@ -5,7 +5,9 @@ import UIKit
 extension SettingsViewController {
     private static let toggleOptions: [Row: (key: String, title: String)] = [
         .padFullscreen: (PlayerOptions.padFullscreenKey, "settings.row.padFullscreen"),
-        .hideRelated: (PlayerOptions.hideRelatedKey, "settings.row.hideRelated")
+        .hideRelated: (PlayerOptions.hideRelatedKey, "settings.row.hideRelated"),
+        .channelSpeed: (ChannelSpeedStore.enabledKey, "settings.row.channelSpeed"),
+        .limit30fps: (PlayerOptions.limit30Key, "settings.row.limit30fps")
     ]
 
     /// The own choices show only while the system style is not followed.

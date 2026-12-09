@@ -592,3 +592,9 @@
 "comments.original" = "看原文";
 /* Added options */
 "settings.row.translateLanguage" = "翻译语言";
+/* Added options */
+"player.menu.transcript" = "文字稿";
+/* Added options */
+"settings.row.channelSpeed" = "按频道记住播放速度";
+/* Added options */
+"settings.row.limit30fps" = "不用 60 帧（只用 30 帧画质）";

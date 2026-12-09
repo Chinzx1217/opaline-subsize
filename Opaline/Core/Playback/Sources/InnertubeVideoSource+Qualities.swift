@@ -39,7 +39,12 @@ extension InnertubeVideoSource {
 
     private static func videoTiers(from info: DirectPlaybackInfo) -> [VideoQuality] {
         var seenLabels = Set<String>()
-        return info.allDashVideoFormats.map { format in
+        // 60 fps off (Settings → Playback): the smooth tiers are left out
+        // while anything else remains.
+        let calm = info.allDashVideoFormats.filter { ($0.fps ?? 0) <= 30 }
+        let useCalm = PlayerOptions.limits30fps && !calm.isEmpty
+        let formats = useCalm ? calm : info.allDashVideoFormats
+        return formats.map { format in
             let fps = format.fps ?? 0
             let height = format.height ?? 0
             // YouTube's tier name when present — non-16:9 heights are

@@ -70,7 +70,7 @@ extension WatchViewController {
         let items = chapters.map { chapter -> PlayerMenuItem in
             let title = Self.clock(chapter.start) + "  " + chapter.title
             return PlayerMenuItem(title: title) { [weak self] in
-                self?.seekToChapter(chapter)
+                self?.seekPlayer(to: chapter.start)
             }
         }
         presentPlayerMenu(
@@ -78,9 +78,9 @@ extension WatchViewController {
         )
     }
 
-    private func seekToChapter(_ chapter: VideoChapter) {
+    func seekPlayer(to seconds: Double) {
         videoPlayerView?.player?.seek(
-            to: CMTime(seconds: chapter.start, preferredTimescale: 1_000),
+            to: CMTime(seconds: seconds, preferredTimescale: 1_000),
             toleranceBefore: .zero,
             toleranceAfter: .zero
         )

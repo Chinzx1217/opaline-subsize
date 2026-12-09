@@ -181,6 +181,7 @@ extension WatchViewController {
         isSubscribed = page.isSubscribed
         subscribeButton.isHidden = false
         descriptionText = page.description ?? ""
+        applyChannelSpeed(from: page)
         applyDescriptionText()
         descriptionExpanded = false
         updateDescriptionUI()

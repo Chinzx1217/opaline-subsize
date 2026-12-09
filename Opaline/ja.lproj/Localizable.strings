@@ -592,3 +592,9 @@
 "comments.original" = "原文を表示";
 /* Added options */
 "settings.row.translateLanguage" = "翻訳の言語";
+/* Added options */
+"player.menu.transcript" = "文字起こし";
+/* Added options */
+"settings.row.channelSpeed" = "チャンネルごとに速度を記憶";
+/* Added options */
+"settings.row.limit30fps" = "60fps を使わない（30fps のみ）";

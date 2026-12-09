@@ -14,6 +14,22 @@ extension WatchViewController {
         }
     }
 
+    /// The speed last used on this channel, when the setting is on.
+    func applyChannelSpeed(from page: WatchPage) {
+        let channelId = page.channelInfo?.id ?? page.video.channelId
+        ChannelSpeedStore.currentChannelId = channelId
+        guard let channelId,
+              let speed = ChannelSpeedStore.speed(for: channelId),
+              let playerView = videoPlayerView,
+              playerView.playbackSpeed != speed
+        else {
+            return
+        }
+        playerView.speedSlider.value = speed
+        playerView.speedLabel.text = playerView.formatSpeedLabel(speed)
+        playerView.playbackSpeed = speed
+    }
+
     private func showSleepTimerPicker() {
         var items = SleepTimer.minuteChoices.map { minutes -> PlayerMenuItem in
             PlayerMenuItem(title: "\(minutes) min") { [weak self] in

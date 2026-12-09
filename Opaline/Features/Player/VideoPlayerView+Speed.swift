@@ -27,6 +27,7 @@ extension VideoPlayerView {
         let snapped = snapToSteps(slider.value)
         slider.value = snapped
         playbackSpeed = snapped
+        ChannelSpeedStore.remember(snapped)
     }
 
     func formatSpeedLabel(_ speed: Float) -> String {

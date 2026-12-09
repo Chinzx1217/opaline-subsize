@@ -648,3 +648,9 @@
 "comments.original" = "Show original";
 /* Added options */
 "settings.row.translateLanguage" = "Translation language";
+/* Added options */
+"player.menu.transcript" = "Transcript";
+/* Added options */
+"settings.row.channelSpeed" = "Remember speed per channel";
+/* Added options */
+"settings.row.limit30fps" = "No 60 fps (30 fps tiers only)";
