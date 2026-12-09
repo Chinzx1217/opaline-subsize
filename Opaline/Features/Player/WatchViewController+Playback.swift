@@ -109,9 +109,7 @@ extension WatchViewController {
             return existing
         }
         let playerView = VideoPlayerView()
-        playerView
-            .translatesAutoresizingMaskIntoConstraints
-            = false
+        playerView.translatesAutoresizingMaskIntoConstraints = false
         playerView.delegate = self
         playerContainer.addSubview(playerView)
         applyEdgeConstraints(playerView, to: playerContainer)
