@@ -609,7 +609,7 @@
 /* Subtitle style settings */
 "settings.row.subtitleEdge" = "Text edge";
 /* Subtitle style settings */
-"settings.footer.subtitles" = "The system style is set in Settings → Accessibility → Subtitles & Captioning. Turn this off to choose your own. Changes apply the next time subtitles are turned on.";
+"settings.footer.subtitles" = "The system style is set in Settings → Accessibility → Subtitles & Captioning. Turn this off to choose your own.";
 /* Subtitle style settings */
 "subtitles.color.white" = "White";
 /* Subtitle style settings */

@@ -62,6 +62,7 @@ extension ShortsViewController {
     /// safe area, which is what keeps it clear of the tab bar and the
     /// display's rounded corners.
     func setupOverlay() {
+        addHoldBoostGesture()
         overlay.translatesAutoresizingMaskIntoConstraints = false
         overlay.onAction = { [weak self] action, video in
             self?.handle(action, for: video)

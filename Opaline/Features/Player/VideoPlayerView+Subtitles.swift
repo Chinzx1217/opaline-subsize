@@ -19,6 +19,8 @@ extension VideoPlayerView {
     }
 
     private func showSubtitleText(_ text: String) {
+        // Per line, so a change in Settings shows at once.
+        applySubtitleStyle()
         let style = SubtitleStyle.current
         guard style.edge == .outline else {
             subtitleLabel.text = text

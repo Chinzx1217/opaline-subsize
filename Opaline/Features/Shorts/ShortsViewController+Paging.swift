@@ -57,3 +57,21 @@ extension ShortsViewController: UICollectionViewDelegateFlowLayout {
         attachPlayer(to: index)
     }
 }
+
+// MARK: - Hold for 2x
+
+extension ShortsViewController {
+    func addHoldBoostGesture() {
+        let hold = UILongPressGestureRecognizer(
+            target: self, action: #selector(holdChanged(_:))
+        )
+        hold.minimumPressDuration = 0.35
+        collectionView.addGestureRecognizer(hold)
+    }
+
+    @objc
+    private func holdChanged(_ gesture: UILongPressGestureRecognizer) {
+        let held = gesture.state == .began || gesture.state == .changed
+        playerView.setBoosted(held)
+    }
+}

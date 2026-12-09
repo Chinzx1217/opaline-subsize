@@ -553,7 +553,7 @@
 /* Subtitle style settings */
 "settings.row.subtitleEdge" = "文字の縁";
 /* Subtitle style settings */
-"settings.footer.subtitles" = "システムのスタイルは「設定 → アクセシビリティ → 標準字幕とバリアフリー字幕」で変更できます。オフにすると自分で選べます。変更は次に字幕をオンにしたときに反映されます。";
+"settings.footer.subtitles" = "システムのスタイルは「設定 → アクセシビリティ → 標準字幕とバリアフリー字幕」で変更できます。オフにすると自分で選べます。";
 /* Subtitle style settings */
 "subtitles.color.white" = "白";
 /* Subtitle style settings */

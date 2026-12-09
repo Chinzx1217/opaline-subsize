@@ -553,7 +553,7 @@
 /* Subtitle style settings */
 "settings.row.subtitleEdge" = "文字边缘";
 /* Subtitle style settings */
-"settings.footer.subtitles" = "系统样式在「设置 → 辅助功能 → 字幕与隐藏式字幕」里调。关掉这一项可以自己选。改动在下次打开字幕时生效。";
+"settings.footer.subtitles" = "系统样式在「设置 → 辅助功能 → 字幕与隐藏式字幕」里调。关掉这一项可以自己选。";
 /* Subtitle style settings */
 "subtitles.color.white" = "白色";
 /* Subtitle style settings */
