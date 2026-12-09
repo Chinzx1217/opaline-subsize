@@ -632,3 +632,7 @@
 "subtitles.font.mono" = "等幅";
 /* Added options */
 "auth.qrHint" = "スマホで読み取るとコードが入力済みで開きます";
+/* Added options */
+"settings.row.shortsQuality" = "ショートの画質";
+/* Added options */
+"settings.shortsQuality.same" = "動画と同じ";

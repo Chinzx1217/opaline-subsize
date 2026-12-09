@@ -632,3 +632,7 @@
 "subtitles.font.mono" = "等寬";
 /* Added options */
 "auth.qrHint" = "或用手機掃碼，驗證碼會自動填好";
+/* Added options */
+"settings.row.shortsQuality" = "Shorts 畫質";
+/* Added options */
+"settings.shortsQuality.same" = "跟影片一樣";

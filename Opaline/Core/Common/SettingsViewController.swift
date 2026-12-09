@@ -16,7 +16,7 @@ final class SettingsViewController: UIViewController {
         case subtitleBackground, subtitleEdge, subtitleBold, subtitleFont, pageSubtitleStyle
         case padFullscreen, hideRelated, translateLanguage, miniPlayerStyle, swipeLevels
         case channelSpeed, limit30fps, holdSpeed, dragSeek, volumeBalance, rememberSpeed
-        case showShorts, shortsPlayer, shortsGrouping
+        case showShorts, shortsPlayer, shortsGrouping, shortsQuality
         case autoZoomToFill
         case autoplayEnabled, autoplayMixEnabled
         case autoDubEnabled, autoDubLanguage, autoDubIgnoreAI
@@ -247,7 +247,7 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
         case .padFullscreen, .hideRelated, .channelSpeed, .limit30fps,
              .swipeLevels, .dragSeek, .volumeBalance, .rememberSpeed:
             return makePlayerOptionCell(row)
-        case .translateLanguage, .holdSpeed, .miniPlayerStyle:
+        case .translateLanguage, .holdSpeed, .miniPlayerStyle, .shortsQuality:
             return makeOptionValueCell(row)
         case .backgroundPlayback:
             let bgOn = BackgroundPlaybackService.isEnabled
@@ -1013,7 +1013,7 @@ enum VideoQualityStore {
     /// their own choice, as in the official app: one setting either wasted
     /// mobile data or made every video on Wi-Fi start at a low tier (#108).
     static var selected: String {
-        NetworkType.isCellular ? cellular : wifi
+        ShortsQuality.activeChoice ?? (NetworkType.isCellular ? cellular : wifi)
     }
     static var wifi: String {
         get { stored(UserDefaultsKeys.VideoQuality.selected) }

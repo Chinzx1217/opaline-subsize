@@ -38,7 +38,8 @@ extension SettingsViewController {
             .subtitleEdge: pickSubtitleEdge,
             .translateLanguage: pickTranslateLanguage,
             .holdSpeed: pickHoldSpeed,
-            .miniPlayerStyle: pickMiniPlayerStyle
+            .miniPlayerStyle: pickMiniPlayerStyle,
+            .shortsQuality: pickShortsQuality
         ]
     }
 
@@ -130,6 +131,9 @@ extension SettingsViewController {
             return ("settings.row.holdSpeed", value)
         case .miniPlayerStyle:
             return ("settings.row.miniPlayer", MiniPlayerStyle.current.title)
+        case .shortsQuality:
+            let value = ShortsQuality.displayName(ShortsQuality.selected)
+            return ("settings.row.shortsQuality", value)
         default:
             return nil
         }
@@ -150,6 +154,16 @@ extension SettingsViewController {
         let choices = MiniPlayerStyle.allCases
         showSubtitleChoices("settings.row.miniPlayer", titles: choices.map(\.title)) { index in
             MiniPlayerStyle.current = choices[index]
+        }
+    }
+
+    private func pickShortsQuality() {
+        let choices = ShortsQuality.options
+        showSubtitleChoices(
+            "settings.row.shortsQuality",
+            titles: choices.map { ShortsQuality.displayName($0) }
+        ) { index in
+            ShortsQuality.selected = choices[index]
         }
     }
 

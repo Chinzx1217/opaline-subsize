@@ -182,7 +182,7 @@ extension SettingsViewController {
     private var shortsSections: [Section] {
         var rows: [Row] = [.showShorts]
         if UserDefaults.standard.bool(forKey: UserDefaultsKeys.Feed.showShorts) {
-            rows.append(contentsOf: [.shortsPlayer, .shortsGrouping])
+            rows.append(contentsOf: [.shortsPlayer, .shortsQuality, .shortsGrouping])
         }
         return [
             Section(

@@ -133,6 +133,8 @@ final class ShortsViewController: UIViewController {
         visibleNavigationController?
             .setNavigationBarHidden(true, animated: animated)
         setTabBarDark(true)
+        ShortsQuality.isViewerActive = true
+        MiniPlayerBar.setSuspended(true)
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -149,6 +151,8 @@ final class ShortsViewController: UIViewController {
             .setNavigationBarHidden(false, animated: animated)
         setTabBarDark(false)
         playerView.stop()
+        ShortsQuality.isViewerActive = false
+        MiniPlayerBar.setSuspended(false)
     }
 
     /// Page size comes from the collection's own bounds, which the layout

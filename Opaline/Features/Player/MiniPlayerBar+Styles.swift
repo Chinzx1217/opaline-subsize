@@ -60,6 +60,7 @@ extension MiniPlayerBar {
     }
 
     func installControls() {
+        Self.current = self
         guard style != .card else {
             return
         }

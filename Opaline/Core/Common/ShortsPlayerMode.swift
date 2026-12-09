@@ -34,6 +34,30 @@ enum ShortsPlayerMode: String, CaseIterable {
     }
 }
 
+/// The quality Shorts play at: the videos' own setting, or a choice of
+/// their own that applies while the vertical viewer is on screen.
+enum ShortsQuality {
+    static let options = ["same", "1080p", "720p", "480p", "360p"]
+    private static let key = "shortsQuality"
+
+    /// Set by the Shorts viewer while it is on screen.
+    static var isViewerActive = false
+
+    static var selected: String {
+        get { UserDefaults.standard.string(forKey: key) ?? "same" }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
+    }
+
+    /// The Shorts' own quality, when one is set and Shorts are showing.
+    static var activeChoice: String? {
+        isViewerActive && selected != "same" ? selected : nil
+    }
+
+    static func displayName(_ option: String) -> String {
+        option == "same" ? "settings.shortsQuality.same".localized : option
+    }
+}
+
 /// On: each fetched page's shorts collapse into their own shelf in the
 /// subscriptions feed. Off: they stay inline as ordinary videos.
 enum ShortsGrouping {

@@ -688,3 +688,7 @@
 "subtitles.font.mono" = "Monospace";
 /* Added options */
 "auth.qrHint" = "Or scan it with your phone: the code is already filled in";
+/* Added options */
+"settings.row.shortsQuality" = "Shorts quality";
+/* Added options */
+"settings.shortsQuality.same" = "Same as videos";
