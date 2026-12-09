@@ -39,7 +39,8 @@ extension SettingsViewController {
             .translateLanguage: pickTranslateLanguage,
             .holdSpeed: pickHoldSpeed,
             .miniPlayerStyle: pickMiniPlayerStyle,
-            .shortsQuality: pickShortsQuality
+            .shortsQuality: pickShortsQuality,
+            .controlScale: pickControlScale
         ]
     }
 
@@ -134,6 +135,8 @@ extension SettingsViewController {
         case .shortsQuality:
             let value = ShortsQuality.displayName(ShortsQuality.selected)
             return ("settings.row.shortsQuality", value)
+        case .controlScale:
+            return ("settings.row.controlScale", ControlScale.title(ControlScale.current))
         default:
             return nil
         }
@@ -164,6 +167,17 @@ extension SettingsViewController {
             titles: choices.map { ShortsQuality.displayName($0) }
         ) { index in
             ShortsQuality.selected = choices[index]
+        }
+    }
+
+    /// Applies to the open player at once.
+    private func pickControlScale() {
+        let choices = ControlScale.choices
+        showSubtitleChoices(
+            "settings.row.controlScale",
+            titles: choices.map { ControlScale.title($0) }
+        ) { index in
+            ControlScale.current = choices[index]
         }
     }
 

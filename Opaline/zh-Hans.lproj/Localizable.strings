@@ -636,3 +636,5 @@
 "settings.row.shortsQuality" = "Shorts 画质";
 /* Added options */
 "settings.shortsQuality.same" = "跟视频一样";
+/* Added options */
+"settings.row.controlScale" = "播放器按钮大小";

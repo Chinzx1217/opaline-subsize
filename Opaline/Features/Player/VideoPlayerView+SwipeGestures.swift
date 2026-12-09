@@ -23,6 +23,12 @@ final class PlayerExtrasState {
     var onMinimize: (() -> Void)?
     var clockTimer: Timer?
     var clockKey = ""
+    /// The size the controls were last drawn at (see ControlScale).
+    var controlScale: CGFloat = 1
+    var baseSizes: [NSLayoutConstraint: CGFloat] = [:]
+    var qualityMinWidth: NSLayoutConstraint?
+    /// Where the last double tap landed: the seek ripple starts there.
+    var tapPoint = CGPoint.zero
 }
 
 /// Optional drags, both off until turned on in Settings → Playback:

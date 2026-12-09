@@ -13,6 +13,7 @@ extension WatchViewController {
         }
         dropStaleSubtitles(on: playerView)
         playerView.updateSubtitle(at: time)
+        playerView.applyControlScale()
         if playerView.onQualityTapped == nil {
             playerView.onQualityTapped = { [weak self] in
                 self?.showQualityPicker()

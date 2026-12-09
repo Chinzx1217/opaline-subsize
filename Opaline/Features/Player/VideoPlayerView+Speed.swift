@@ -57,7 +57,7 @@ extension VideoPlayerView {
             ? "1x"
             : String(format: "%.2g", playbackSpeed) + "x"
         let attrs: [NSAttributedString.Key: Any] = [
-            .font: UIFont.boldSystemFont(ofSize: 10),
+            .font: UIFont.boldSystemFont(ofSize: 10 * extras.controlScale),
             .foregroundColor: UIColor.white
         ]
         let attributed = NSAttributedString(

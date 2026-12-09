@@ -636,3 +636,5 @@
 "settings.row.shortsQuality" = "ショートの画質";
 /* Added options */
 "settings.shortsQuality.same" = "動画と同じ";
+/* Added options */
+"settings.row.controlScale" = "プレーヤーのボタンサイズ";

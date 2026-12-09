@@ -15,6 +15,7 @@ extension VideoPlayerView {
         styleQualityButton()
         setupTitleRow()
         setupClockBadge()
+        applyControlScale()
     }
 
     private func setupTimeLabels() {

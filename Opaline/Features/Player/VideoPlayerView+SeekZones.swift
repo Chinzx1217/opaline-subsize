@@ -9,7 +9,9 @@ extension VideoPlayerView {
         case rewind, playPause, forward
     }
 
-    private static let seekZoneTag = 7_301
+    private static let rewindTag = 7_301
+    private static let forwardTag = 7_302
+    private static let rippleWidthRatio: CGFloat = 0.42
     private static let seekZoneWidthRatio: CGFloat = 0.25
 
     func seekZone(atX xPosition: CGFloat) -> SeekZone {
@@ -23,32 +25,28 @@ extension VideoPlayerView {
         return .playPause
     }
 
-    /// A brief dim over the side that was tapped, rounded on its inner edge.
-    /// The middle zone gets none: the play/pause icon already changes.
-    func flashSeekZone(_ zone: SeekZone) {
-        guard zone != .playPause else {
-            return
-        }
-        viewWithTag(Self.seekZoneTag)?.removeFromSuperview()
-        let width = bounds.width * Self.seekZoneWidthRatio
-        let flash = UIView(frame: CGRect(
-            x: zone == .rewind ? 0 : bounds.width - width,
+    /// The lit side with its ripple, arrows and seconds. One view a side
+    /// is kept and reused, so a burst of taps adds up without a blink.
+    func showSeekRipple(isForward: Bool, text: String) {
+        let tag = isForward ? Self.forwardTag : Self.rewindTag
+        let otherTag = isForward ? Self.rewindTag : Self.forwardTag
+        (viewWithTag(otherTag) as? SeekRippleView)?.dismiss()
+        let ripple = viewWithTag(tag) as? SeekRippleView ?? makeSeekRipple(isForward, tag: tag)
+        let width = bounds.width * Self.rippleWidthRatio
+        ripple.frame = CGRect(
+            x: isForward ? bounds.width - width : 0,
             y: 0,
             width: width,
             height: bounds.height
-        ))
-        flash.tag = Self.seekZoneTag
-        flash.backgroundColor = UIColor.white.withAlphaComponent(0.12)
-        flash.isUserInteractionEnabled = false
-        flash.layer.cornerRadius = bounds.height / 2
-        flash.layer.maskedCorners = zone == .rewind
-            ? [.layerMaxXMinYCorner, .layerMaxXMaxYCorner]
-            : [.layerMinXMinYCorner, .layerMinXMaxYCorner]
-        insertSubview(flash, belowSubview: controlsView)
-        UIView.animate(
-            withDuration: 0.35,
-            animations: { flash.alpha = 0 },
-            completion: { _ in flash.removeFromSuperview() }
         )
+        ripple.layoutIfNeeded()
+        ripple.show(text: text, from: convert(extras.tapPoint, to: ripple))
+    }
+
+    private func makeSeekRipple(_ isForward: Bool, tag: Int) -> SeekRippleView {
+        let ripple = SeekRippleView(isForward: isForward)
+        ripple.tag = tag
+        insertSubview(ripple, belowSubview: controlsView)
+        return ripple
     }
 }

@@ -22,7 +22,7 @@ extension VideoPlayerView {
         // Straight to the seek, not through the buttons: those now switch
         // videos, and the gesture is the only way to seek by steps.
         let zone = seekZone(atX: gesture.location(in: self).x)
-        flashSeekZone(zone)
+        extras.tapPoint = gesture.location(in: self)
         switch zone {
         case .rewind:
             seek(direction: -1)
@@ -258,13 +258,11 @@ extension VideoPlayerView {
     }
 
     private func showSeekHUD(totalOffset: Double) {
-        let sign = totalOffset >= 0 ? "+" : "-"
         let seconds = Int(abs(totalOffset).rounded())
-        let text = "player.seek.offset".localized(
-            with: "\(sign)\(seconds)"
+        showSeekRipple(
+            isForward: totalOffset >= 0,
+            text: "player.seek.offset".localized(with: "\(seconds)")
         )
-        showHUD(text: "  \(text)  ")
-        hideHUD(after: 0.8)
     }
 }
 

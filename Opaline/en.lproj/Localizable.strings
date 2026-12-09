@@ -692,3 +692,5 @@
 "settings.row.shortsQuality" = "Shorts quality";
 /* Added options */
 "settings.shortsQuality.same" = "Same as videos";
+/* Added options */
+"settings.row.controlScale" = "Player button size";

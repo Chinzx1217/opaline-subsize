@@ -41,13 +41,26 @@ extension VideoPlayerView {
     }
 
     /// The quality as a pill the size of a finger, in the weight of the
-    /// buttons around it.
+    /// buttons around it; it grows with the size chosen for the controls.
     func styleQualityButton() {
-        qualityButton.titleLabel?.font = UIFont.systemFont(ofSize: 13, weight: .bold)
+        let scale = extras.controlScale
+        let inset = UIEdgeInsets(
+            top: 7 * scale,
+            left: 11 * scale,
+            bottom: 7 * scale,
+            right: 11 * scale
+        )
+        qualityButton.titleLabel?.font = UIFont.systemFont(ofSize: 13 * scale, weight: .bold)
         qualityButton.backgroundColor = UIColor.white.withAlphaComponent(0.2)
-        qualityButton.layer.cornerRadius = 7
-        qualityButton.contentEdgeInsets = UIEdgeInsets(top: 7, left: 11, bottom: 7, right: 11)
-        qualityButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 56).isActive = true
+        qualityButton.layer.cornerRadius = 7 * scale
+        qualityButton.contentEdgeInsets = inset
+        if let minimum = extras.qualityMinWidth {
+            minimum.constant = 56 * scale
+            return
+        }
+        let minimum = qualityButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 56)
+        minimum.isActive = true
+        extras.qualityMinWidth = minimum
     }
 
     private func styleBadge(_ button: UIButton, action: Selector) {

@@ -157,7 +157,8 @@ extension SettingsViewController {
                     .backgroundPlayback, .pipEnabled,
                     .autoZoomToFill, .hideStatusBar,
                     .autoplayEnabled, .autoplayMixEnabled,
-                    .padFullscreen, .hideRelated, .miniPlayerStyle, .swipeLevels, .dragSeek,
+                    .padFullscreen, .hideRelated, .controlScale, .miniPlayerStyle,
+                    .swipeLevels, .dragSeek,
                     .channelSpeed, .rememberSpeed, .limit30fps, .holdSpeed, .volumeBalance
                 ]
             ),

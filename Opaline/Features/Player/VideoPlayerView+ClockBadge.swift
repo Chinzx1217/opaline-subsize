@@ -52,14 +52,14 @@ extension VideoPlayerView {
         return image.withRenderingMode(.alwaysOriginal)
     }
 
-    /// The arrow minimises the player (in fullscreen it leaves fullscreen
-    /// first); the title beside it shows in fullscreen, where the page's
-    /// own title is out of sight.
+    /// Fullscreen only, where the page's own title is out of sight: the
+    /// arrow leaves fullscreen, the title sits beside it.
     func setupTitleRow() {
         let button = extras.minimizeButton
         button.setImage(Self.minimizeIcon(), for: .normal)
         button.addTarget(self, action: #selector(minimizeTapped), for: .touchUpInside)
         button.addTapFeedback()
+        button.isHidden = true
         let title = extras.titleLabel
         title.textColor = .white
         title.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
@@ -86,6 +86,7 @@ extension VideoPlayerView {
     func setOverlayTitle(_ text: String) {
         let title = extras.titleLabel
         title.isHidden = !isFullscreen
+        extras.minimizeButton.isHidden = !isFullscreen
         if title.text != text {
             title.text = text
         }
@@ -128,6 +129,7 @@ extension VideoPlayerView {
     private func refreshClockBadge() {
         let label = extras.clockLabel
         label.isHidden = !isFullscreen
+        extras.minimizeButton.isHidden = label.isHidden
         guard isFullscreen, controlsVisible else {
             return
         }
@@ -141,7 +143,7 @@ extension VideoPlayerView {
         }
         extras.clockKey = key
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.monospacedDigitSystemFont(ofSize: 13, weight: .semibold),
+            .font: clockFont(),
             .foregroundColor: UIColor.white
         ]
         let text = NSMutableAttributedString(string: clock, attributes: attributes)
@@ -155,5 +157,9 @@ extension VideoPlayerView {
             text.append(NSAttributedString(string: percent, attributes: attributes))
         }
         label.attributedText = text
+    }
+
+    private func clockFont() -> UIFont {
+        UIFont.monospacedDigitSystemFont(ofSize: 13 * extras.controlScale, weight: .semibold)
     }
 }
