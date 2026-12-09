@@ -109,6 +109,7 @@ extension VideoPlayerView {
         swipeDown.direction = .down
         swipeDown.delegate = self
         addGestureRecognizer(swipeDown)
+        addSwipeUpGesture()
     }
 
     // MARK: - Controls Container

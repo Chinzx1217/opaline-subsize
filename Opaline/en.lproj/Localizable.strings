@@ -632,3 +632,7 @@
 "subtitles.edge.outline" = "Outline";
 /* Subtitle style settings */
 "subtitles.edge.shadow" = "Shadow";
+/* Subtitle picker: machine translation into the app language */
+"player.subtitles.translate" = "Auto-translate";
+/* Playback setting: iPad opens a video in fullscreen */
+"settings.row.padFullscreen" = "Open videos in fullscreen (iPad)";

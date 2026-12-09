@@ -27,6 +27,16 @@ extension SettingsViewController {
         }
     }
 
+    func makePadFullscreenCell() -> UITableViewCell {
+        let key = "openFullscreenOnPad"
+        return makeToggleCell(
+            "settings.row.padFullscreen".localized,
+            isOn: UserDefaults.standard.bool(forKey: key)
+        ) {
+            UserDefaults.standard.set($0, forKey: key)
+        }
+    }
+
     func handleSubtitleSelection(_ row: Row) -> Bool {
         switch row {
         case .subtitleSize:

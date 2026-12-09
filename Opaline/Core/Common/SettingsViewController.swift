@@ -14,6 +14,7 @@ final class SettingsViewController: UIViewController {
         case downloadQuality, downloadComments, downloadCaptions
         case subtitleFollowSystem, subtitleSize, subtitleColor
         case subtitleBackground, subtitleEdge
+        case padFullscreen
         case showShorts, shortsPlayer, shortsGrouping
         case autoZoomToFill
         case autoplayEnabled, autoplayMixEnabled
@@ -242,6 +243,8 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
         case .subtitleFollowSystem, .subtitleSize, .subtitleColor,
              .subtitleBackground, .subtitleEdge:
             return makeSubtitleCell(row)
+        case .padFullscreen:
+            return makePadFullscreenCell()
         case .backgroundPlayback:
             let bgOn = BackgroundPlaybackService.isEnabled
             return makeToggleCell(

@@ -62,6 +62,25 @@ extension VideoPlayerView {
         }
         delegate?.videoPlayerViewDidTapFullscreen(self)
     }
+
+    /// A swipe up on the inline player enters fullscreen.
+    func addSwipeUpGesture() {
+        let swipeUp = UISwipeGestureRecognizer(
+            target: self,
+            action: #selector(handleSwipeUp)
+        )
+        swipeUp.direction = .up
+        swipeUp.delegate = self
+        addGestureRecognizer(swipeUp)
+    }
+
+    @objc
+    func handleSwipeUp() {
+        guard !isFullscreen else {
+            return
+        }
+        delegate?.videoPlayerViewDidTapFullscreen(self)
+    }
 }
 
 extension CGFloat {

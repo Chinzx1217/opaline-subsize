@@ -9,6 +9,8 @@ final class HoldScrubState {
     var isActive = false
     var startX: CGFloat = 0
     var startProgress: Double = 0
+    /// Playing at double speed for as long as the still finger stays down.
+    var isBoosting = false
 }
 
 /// A press that never travels this far is a press, not a drag. Below it the
@@ -89,6 +91,29 @@ extension VideoPlayerView {
         if !controlsVisible {
             setControls(visible: true, animated: true)
         }
+        beginHoldBoost()
+    }
+
+    /// A held finger that stays put plays at 2x until it lifts or starts
+    /// to drag (then it is a scrub, at the chosen speed again).
+    private func beginHoldBoost() {
+        guard let player, player.rate > 0, playbackSpeed < 2 else {
+            return
+        }
+        holdScrub.isBoosting = true
+        player.rate = 2
+        showHUD(text: "2×")
+    }
+
+    private func endHoldBoost() {
+        guard holdScrub.isBoosting else {
+            return
+        }
+        holdScrub.isBoosting = false
+        if let player, player.rate > 0 {
+            player.rate = playbackSpeed
+        }
+        hideHUD(after: 0.1)
     }
 
     private func updateHoldScrub(atX xPosition: CGFloat) {
@@ -101,6 +126,7 @@ extension VideoPlayerView {
                 return
             }
             holdScrub.isActive = true
+            endHoldBoost()
             seekBar.beginExternalScrub()
         }
         seekBar.updateExternalScrub(
@@ -111,6 +137,7 @@ extension VideoPlayerView {
 
     private func endHoldScrub() {
         holdScrub.isTracking = false
+        endHoldBoost()
         guard holdScrub.isActive else {
             return
         }

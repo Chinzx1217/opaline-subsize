@@ -35,6 +35,22 @@ extension WatchViewController {
         )
     }
 
+    /// iPad: a newly opened video starts in fullscreen when the setting is on.
+    func openFullscreenIfWanted(_ playerView: VideoPlayerView) {
+        guard UIDevice.current.userInterfaceIdiom == .pad,
+              UserDefaults.standard.bool(forKey: "openFullscreenOnPad")
+        else {
+            return
+        }
+        let delay = DispatchTime.now() + 0.4
+        DispatchQueue.main.asyncAfter(deadline: delay) { [weak self, weak playerView] in
+            guard let self, let playerView, !playerView.isFullscreen else {
+                return
+            }
+            self.enterFullscreen(playerView: playerView, animated: false)
+        }
+    }
+
     private func detachPlayerToWindow(
         _ playerView: VideoPlayerView,
         window: UIWindow
