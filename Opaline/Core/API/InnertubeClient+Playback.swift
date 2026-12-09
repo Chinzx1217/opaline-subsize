@@ -29,10 +29,7 @@ extension InnertubeClient {
             cancellationToken: cancellationToken,
             logTag: "watchNext(\(video.id))"
         ) { json -> WatchPage? in
-            InnertubeClient.parseWatchPage(
-                json,
-                fallbackVideo: video
-            )?.withChapters(from: json)
+            InnertubeClient.parseWatchPage(json, fallbackVideo: video)?.withChapters(from: json)
         } completion: { completion($0) }
     }
 
