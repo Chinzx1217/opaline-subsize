@@ -1,25 +1,20 @@
 import UIKit
 
-/// One chapter: its picture, its title and where it starts.
+/// One chapter: its title and where it starts.
 final class ChapterCell: UITableViewCell {
-    private let picture = ThumbnailImageView(frame: .zero)
     private let titleLabel = UILabel()
     private let timeLabel = UILabel()
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         selectionStyle = .none
-        picture.contentMode = .scaleAspectFill
-        picture.clipsToBounds = true
-        picture.layer.cornerRadius = 6
-        picture.backgroundColor = UIColor(white: 1, alpha: 0.08)
         titleLabel.textColor = .white
         titleLabel.numberOfLines = 2
         timeLabel.font = UIFont.monospacedDigitSystemFont(ofSize: 11, weight: .semibold)
         timeLabel.textAlignment = .center
         timeLabel.layer.cornerRadius = 4
         timeLabel.layer.masksToBounds = true
-        let parts: [UIView] = [picture, titleLabel, timeLabel]
+        let parts: [UIView] = [timeLabel, titleLabel]
         parts.forEach(contentView.addSubview)
     }
 
@@ -31,11 +26,11 @@ final class ChapterCell: UITableViewCell {
     override func layoutSubviews() {
         super.layoutSubviews()
         let width = contentView.bounds.width
-        picture.frame = CGRect(x: 14, y: 8, width: 96, height: 54)
-        let textX: CGFloat = picture.isHidden ? 16 : 122
-        titleLabel.frame = CGRect(x: textX, y: 7, width: width - textX - 12, height: 36)
-        let timeWidth = timeLabel.intrinsicContentSize.width + 10
-        timeLabel.frame = CGRect(x: textX, y: 45, width: timeWidth, height: 17)
+        let height = contentView.bounds.height
+        let timeWidth = max(44, timeLabel.intrinsicContentSize.width + 12)
+        timeLabel.frame = CGRect(x: 14, y: (height - 20) / 2, width: timeWidth, height: 20)
+        let textX = timeLabel.frame.maxX + 12
+        titleLabel.frame = CGRect(x: textX, y: 0, width: width - textX - 12, height: height)
     }
 
     func configure(_ chapter: VideoChapter, isCurrent: Bool) {
@@ -48,13 +43,6 @@ final class ChapterCell: UITableViewCell {
         timeLabel.text = formatTime(chapter.start)
         timeLabel.textColor = isCurrent ? .white : accent
         timeLabel.backgroundColor = accent.withAlphaComponent(isCurrent ? 1 : 0.18)
-        if let url = chapter.thumbnailURL.flatMap({ URL(string: $0) }) {
-            picture.isHidden = false
-            picture.setImage(url: url)
-        } else {
-            picture.isHidden = true
-            picture.cancel()
-        }
         setNeedsLayout()
     }
 }
@@ -182,7 +170,7 @@ final class ChapterPanelView: UIView, UITableViewDataSource {
         table.register(ChapterCell.self, forCellReuseIdentifier: "chapter")
         table.backgroundColor = .clear
         table.separatorStyle = .none
-        table.rowHeight = 70
+        table.rowHeight = 52
         table.indicatorStyle = .white
         // Its own tap: the player underneath has tap gestures that would
         // otherwise take the touch before the table could select a row.
