@@ -7,7 +7,11 @@ extension SettingsViewController {
         .padFullscreen: (PlayerOptions.padFullscreenKey, "settings.row.padFullscreen"),
         .hideRelated: (PlayerOptions.hideRelatedKey, "settings.row.hideRelated"),
         .channelSpeed: (ChannelSpeedStore.enabledKey, "settings.row.channelSpeed"),
-        .limit30fps: (PlayerOptions.limit30Key, "settings.row.limit30fps")
+        .limit30fps: (PlayerOptions.limit30Key, "settings.row.limit30fps"),
+        .swipeLevels: (PlayerOptions.swipeLevelsKey, "settings.row.swipeLevels"),
+        .dragSeek: (PlayerOptions.dragSeekKey, "settings.row.dragSeek"),
+        .volumeBalance: (VolumeBalance.enabledKey, "settings.row.volumeBalance"),
+        .rememberSpeed: (PlayerOptions.rememberSpeedKey, "settings.row.rememberSpeed")
     ]
 
     /// The own choices show only while the system style is not followed.
@@ -32,6 +36,11 @@ extension SettingsViewController {
             "settings.row.translateLanguage".localized,
             value: Self.languageName(CommentTranslator.language)
         )
+    }
+
+    /// Rows that show their current choice and open a picker.
+    func makeOptionValueCell(_ row: Row) -> UITableViewCell {
+        row == .translateLanguage ? makeTranslateLanguageCell() : makeSubtitleCell(row)
     }
 
     func makeSubtitleCell(_ row: Row) -> UITableViewCell {
@@ -74,6 +83,8 @@ extension SettingsViewController {
             pickTranslateLanguage()
         case .holdSpeed:
             pickHoldSpeed()
+        case .miniPlayerStyle:
+            pickMiniPlayerStyle()
         default:
             return false
         }
@@ -97,6 +108,8 @@ extension SettingsViewController {
         case .holdSpeed:
             let value = PlayerOptions.holdSpeedTitle(PlayerOptions.holdSpeed)
             return ("settings.row.holdSpeed", value)
+        case .miniPlayerStyle:
+            return ("settings.row.miniPlayer", MiniPlayerStyle.current.title)
         default:
             return nil
         }
@@ -109,6 +122,14 @@ extension SettingsViewController {
             titles: codes.map { Self.languageName($0) }
         ) { index in
             CommentTranslator.language = codes[index]
+        }
+    }
+
+    /// Takes effect the next time a video is opened.
+    private func pickMiniPlayerStyle() {
+        let choices = MiniPlayerStyle.allCases
+        showSubtitleChoices("settings.row.miniPlayer", titles: choices.map(\.title)) { index in
+            MiniPlayerStyle.current = choices[index]
         }
     }
 

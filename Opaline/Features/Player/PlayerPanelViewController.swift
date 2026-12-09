@@ -67,7 +67,6 @@ final class PlayerPanelViewController: UIViewController, UIGestureRecognizerDele
         let animations = {
             self.view.transform = .identity
             self.miniBar?.alpha = 0
-            self.miniBar?.transform = .identity
         }
         let completion: (Bool) -> Void = { _ in
             self.miniBar?.isHidden = true
@@ -91,7 +90,7 @@ final class PlayerPanelViewController: UIViewController, UIGestureRecognizerDele
         isExpanded = false
         refreshSupportedOrientations()
         refreshMiniBar()
-        miniBar?.transform = .identity
+        miniBar?.transform = miniBar?.clampedResting() ?? .identity
         miniBar?.alpha = 0
         miniBar?.isHidden = false
         let animations = {
@@ -199,6 +198,9 @@ private extension PlayerPanelViewController {
         miniBar?.onTap = { [weak self] in
             self?.expand(animated: true)
         }
+        miniBar?.onUserPause = { [weak self] in
+            self?.watchVC.videoPlayerView?.multitaskPause.lastUserPause = CACurrentMediaTime()
+        }
         miniBar?.addGestureRecognizer(miniPanGesture)
         refreshMiniBar()
     }
@@ -257,7 +259,7 @@ private extension PlayerPanelViewController {
     func isControlView(_ view: UIView?) -> Bool {
         var current = view
         while let candidate = current {
-            if candidate is UIControl {
+            if candidate is UIControl || candidate is ChapterPanelView {
                 return true
             }
             current = candidate.superview
@@ -330,7 +332,7 @@ extension PlayerPanelViewController {
         }
         if gestureRecognizer === miniPanGesture {
             guard !isExpanded,
-                  let bar = miniBar,
+                  let bar = miniBar, bar.style != .floating,
                   let pan = gestureRecognizer as? UIPanGestureRecognizer
             else {
                 return false

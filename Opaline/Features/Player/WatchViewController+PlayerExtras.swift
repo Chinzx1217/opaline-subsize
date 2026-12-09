@@ -1,0 +1,42 @@
+import AVFoundation
+import UIKit
+
+// MARK: - Chapter button, quality button, stable volume
+
+extension WatchViewController {
+    /// Runs with the player's progress ticks. Everything here only writes
+    /// when a value actually changed, so it is cheap to call that often —
+    /// and it survives every player rebuild without being wired into each.
+    func playerTick(at time: Double) {
+        guard let playerView = videoPlayerView else {
+            return
+        }
+        playerView.updateSubtitle(at: time)
+        if playerView.onQualityTapped == nil {
+            playerView.onQualityTapped = { [weak self] in
+                self?.showQualityPicker()
+            }
+            playerView.onChapterTapped = { [weak self] in
+                self?.showChapterPicker()
+            }
+        }
+        if playerView.extras.chapterMarks != pageChapters {
+            playerView.setChapters(pageChapters)
+        }
+        playerView.updateChapterTitle(at: time)
+        let source = playbackFacade.activeVideoSource
+        playerView.setQualityTitle(source?.currentQuality?.label)
+        let volume = VolumeBalance.volume(for: initialVideo.id)
+        if let player = playerView.player, player.volume != volume {
+            player.volume = volume
+        }
+    }
+
+    /// YouTube's own chapters, or the description's timestamp lines.
+    func applyChapters(from page: WatchPage) {
+        pageChapters = page.chapters.count >= 2
+            ? page.chapters
+            : Self.descriptionChapters(descriptionText)
+        videoPlayerView?.setChapters(pageChapters)
+    }
+}

@@ -1,8 +1,9 @@
 import AVFoundation
 import UIKit
 
-/// A chapter read from the description's timestamp list.
-struct VideoChapter {
+/// A chapter of the video: YouTube's own list, or the description's
+/// timestamp lines when the video has none.
+struct VideoChapter: Equatable {
     let start: Double
     let title: String
 }
@@ -10,16 +11,16 @@ struct VideoChapter {
 // MARK: - Chapters
 
 extension WatchViewController {
-    /// The description's lines that open with a timestamp ("1:23 Title"),
-    /// which is where YouTube's own chapters come from.
     var chapters: [VideoChapter] {
-        let found = descriptionText
+        pageChapters
+    }
+
+    /// The description's lines that open with a timestamp ("1:23 Title").
+    static func descriptionChapters(_ text: String) -> [VideoChapter] {
+        let found = text
             .components(separatedBy: .newlines)
-            .compactMap { Self.chapter(in: $0) }
-        guard found.count >= 2 else {
-            return []
-        }
-        return found
+            .compactMap { chapter(in: $0) }
+        return found.count >= 2 ? found : []
     }
 
     private static func chapter(in line: String) -> VideoChapter? {
@@ -43,17 +44,6 @@ extension WatchViewController {
         return VideoChapter(start: start, title: title)
     }
 
-    private static func clock(_ seconds: Double) -> String {
-        let total = Int(seconds)
-        let hours = total / 60 / 60
-        let minutes = total / 60 % 60
-        let secs = total % 60
-        if hours > 0 {
-            return String(format: "%d:%02d:%02d", hours, minutes, secs)
-        }
-        return String(format: "%d:%02d", minutes, secs)
-    }
-
     /// The row for the player's settings menu, when the video has chapters.
     func chapterMenuItems() -> [PlayerMenuItem] {
         guard !chapters.isEmpty else {
@@ -66,16 +56,16 @@ extension WatchViewController {
         return [item]
     }
 
+    /// The list slides in over the right side of the picture; the video
+    /// keeps its size underneath.
     func showChapterPicker() {
-        let items = chapters.map { chapter -> PlayerMenuItem in
-            let title = Self.clock(chapter.start) + "  " + chapter.title
-            return PlayerMenuItem(title: title) { [weak self] in
-                self?.seekPlayer(to: chapter.start)
-            }
+        guard let playerView = videoPlayerView, !chapters.isEmpty else {
+            return
         }
-        presentPlayerMenu(
-            title: "player.menu.chapters".localized, items: items
-        )
+        let time = playerView.player.map { CMTimeGetSeconds($0.currentTime()) } ?? 0
+        ChapterPanelView.show(in: playerView, chapters: chapters, time: time) { [weak self] in
+            self?.seekPlayer(to: $0)
+        }
     }
 
     func seekPlayer(to seconds: Double) {

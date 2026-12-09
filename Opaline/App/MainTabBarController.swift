@@ -170,16 +170,12 @@ class MainTabBarController: UITabBarController {
         playerPanel = panel
 
         miniPlayerBar?.removeFromSuperview()
-        let bar = MiniPlayerBar()
+        let bar = MiniPlayerBar(style: .current)
         view.addSubview(bar)
         // Use a proportional width (1/3 of the parent) so the bar stays correctly
         // sized after device rotation without needing to recreate the constraint.
         let bottom = bar.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        NSLayoutConstraint.activate([
-            bar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
-            bar.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 1.0 / 3.0),
-            bottom
-        ])
+        NSLayoutConstraint.activate(bar.hostConstraints(in: view) + [bottom])
         miniPlayerBarBottomConstraint = bottom
         updateMiniPlayerBarBottomInset()
         bar.isHidden = true

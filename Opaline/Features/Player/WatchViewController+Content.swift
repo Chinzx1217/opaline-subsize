@@ -35,7 +35,7 @@ extension WatchViewController {
         subscribeButton.isHidden =
             !OAuthClient.shared.isAnonymous
         subscribeButton.setTitle("common.subscribe".localized, for: .normal)
-        descriptionText = ""
+        (descriptionText, pageChapters) = ("", [])
         descriptionLabel.attributedText = nil
         descriptionButton.isHidden = true
         resetComments()
@@ -181,6 +181,7 @@ extension WatchViewController {
         isSubscribed = page.isSubscribed
         subscribeButton.isHidden = false
         descriptionText = page.description ?? ""
+        applyChapters(from: page)
         applyChannelSpeed(from: page)
         applyDescriptionText()
         descriptionExpanded = false

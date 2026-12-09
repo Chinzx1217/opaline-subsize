@@ -32,7 +32,7 @@ extension InnertubeClient {
             InnertubeClient.parseWatchPage(
                 json,
                 fallbackVideo: video
-            )
+            )?.withChapters(from: json)
         } completion: { completion($0) }
     }
 

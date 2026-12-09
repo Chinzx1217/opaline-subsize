@@ -107,6 +107,8 @@ final class VideoPlayerView: UIView {
     let currentTimeLabel = UILabel()
     let durationLabel = UILabel()
     let fullscreenButton = UIButton(type: .system)
+    let chapterButton = UIButton(type: .system), qualityButton = UIButton(type: .system)
+    var onChapterTapped: (() -> Void)?, onQualityTapped: (() -> Void)?
 
     // MARK: - Dim Overlay
 
@@ -245,7 +247,7 @@ final class VideoPlayerView: UIView {
     let seekBurst = SeekBurstState()
 
     /// Press-and-drag scrubbing started anywhere on the picture (#116).
-    let holdScrub = HoldScrubState()
+    let holdScrub = HoldScrubState(), extras = PlayerExtrasState()
 
     // MARK: - State
 

@@ -411,6 +411,7 @@ private extension InnertubeClient {
             as? String
         let trackingURLs = extractWatchtimeURLs(json)
         let captions = extractCaptionTracks(json)
+        VolumeBalance.note(json)
         return DirectPlaybackInfo(
             hlsManifestURL: urls.hls,
             dashManifestURL: urls.dash,

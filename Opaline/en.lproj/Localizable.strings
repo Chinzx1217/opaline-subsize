@@ -656,3 +656,19 @@
 "settings.row.limit30fps" = "No 60 fps (30 fps tiers only)";
 /* Added options */
 "settings.row.holdSpeed" = "Speed while holding the picture";
+/* Added options */
+"settings.row.miniPlayer" = "Mini player style";
+/* Added options */
+"settings.miniPlayer.card" = "Card (as before)";
+/* Added options */
+"settings.miniPlayer.floating" = "Card with buttons, movable";
+/* Added options */
+"settings.miniPlayer.bar" = "One-row bar (phone style)";
+/* Added options */
+"settings.row.swipeLevels" = "Swipe up/down for brightness and volume (fullscreen)";
+/* Added options */
+"settings.row.dragSeek" = "Drag sideways to seek";
+/* Added options */
+"settings.row.volumeBalance" = "Stable volume (turn loud videos down)";
+/* Added options */
+"settings.row.rememberSpeed" = "Remember playback speed";

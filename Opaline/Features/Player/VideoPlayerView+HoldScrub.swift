@@ -51,7 +51,7 @@ extension VideoPlayerView {
     override func gestureRecognizerShouldBegin(
         _ gestureRecognizer: UIGestureRecognizer
     ) -> Bool {
-        if holdScrub.isActive {
+        if holdScrub.isActive || extrasBlock(gestureRecognizer) {
             return false
         }
         return super.gestureRecognizerShouldBegin(gestureRecognizer)
@@ -155,6 +155,7 @@ extension VideoPlayerView {
         swipeUp.direction = .up
         swipeUp.delegate = self
         addGestureRecognizer(swipeUp)
+        addLevelGesture()
     }
 
     @objc

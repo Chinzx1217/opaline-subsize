@@ -14,8 +14,8 @@ final class SettingsViewController: UIViewController {
         case downloadQuality, downloadComments, downloadCaptions
         case subtitleFollowSystem, subtitleSize, subtitleColor
         case subtitleBackground, subtitleEdge
-        case padFullscreen, hideRelated, translateLanguage
-        case channelSpeed, limit30fps, holdSpeed
+        case padFullscreen, hideRelated, translateLanguage, miniPlayerStyle, swipeLevels
+        case channelSpeed, limit30fps, holdSpeed, dragSeek, volumeBalance, rememberSpeed
         case showShorts, shortsPlayer, shortsGrouping
         case autoZoomToFill
         case autoplayEnabled, autoplayMixEnabled
@@ -244,12 +244,11 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
         case .subtitleFollowSystem, .subtitleSize, .subtitleColor,
              .subtitleBackground, .subtitleEdge:
             return makeSubtitleCell(row)
-        case .padFullscreen, .hideRelated, .channelSpeed, .limit30fps:
+        case .padFullscreen, .hideRelated, .channelSpeed, .limit30fps,
+             .swipeLevels, .dragSeek, .volumeBalance, .rememberSpeed:
             return makePlayerOptionCell(row)
-        case .translateLanguage:
-            return makeTranslateLanguageCell()
-        case .holdSpeed:
-            return makeSubtitleCell(row)
+        case .translateLanguage, .holdSpeed, .miniPlayerStyle:
+            return makeOptionValueCell(row)
         case .backgroundPlayback:
             let bgOn = BackgroundPlaybackService.isEnabled
             return makeToggleCell(

@@ -18,8 +18,8 @@ extension WatchViewController {
     func applyChannelSpeed(from page: WatchPage) {
         let channelId = page.channelInfo?.id ?? page.video.channelId
         ChannelSpeedStore.currentChannelId = channelId
-        guard let channelId,
-              let speed = ChannelSpeedStore.speed(for: channelId),
+        let own = channelId.flatMap { ChannelSpeedStore.speed(for: $0) }
+        guard let speed = own ?? PlayerOptions.rememberedSpeed,
               let playerView = videoPlayerView,
               playerView.playbackSpeed != speed
         else {

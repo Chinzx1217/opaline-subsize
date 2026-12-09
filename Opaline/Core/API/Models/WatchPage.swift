@@ -39,4 +39,6 @@ struct WatchPage: Codable {
     /// the coding keys deliberately: it describes how a page was delivered,
     /// not what it holds, and a stored page must decode without it.
     var servedOffline = false
+    /// YouTube's own chapter list; lives only as long as the response.
+    var chapters: [VideoChapter] = []
 }

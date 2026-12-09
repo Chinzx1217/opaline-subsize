@@ -149,7 +149,7 @@ extension WatchViewController {
             }
             self?.sponsorBlock.checkTime(time)
             NowPlayingService.shared.updatePosition(time)
-            self?.videoPlayerView?.updateSubtitle(at: time)
+            self?.playerTick(at: time)
         }
         playerView.onSkipTapped = { [weak self] in
             self?.sponsorBlock.skipCurrentSegment()

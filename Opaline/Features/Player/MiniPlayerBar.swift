@@ -6,24 +6,29 @@ import UIKit
 final class MiniPlayerBar: UIView {
     // MARK: - Subviews
 
-    private let videoContainer = UIView()
+    let videoContainer = UIView()
     private let thumbnailFallback = ThumbnailImageView(frame: .zero)
-    private let infoBar = UIView()
-    private let titleLabel = UILabel()
+    let infoBar = UIView(), titleLabel = UILabel()
+    let playButton = UIButton(type: .custom), backButton = UIButton(type: .custom)
+    let forwardButton = UIButton(type: .custom)
+    let style: MiniPlayerStyle
     let closeButton = UIButton(type: .custom)
 
     // MARK: - State
 
     var onClose: (() -> Void)?
-    var onTap: (() -> Void)?
+    var onTap: (() -> Void)?, onUserPause: (() -> Void)?
+    var restingTransform = CGAffineTransform.identity
+    var rateObservation: NSKeyValueObservation?
 
     private var playerLayer: AVPlayerLayer?
-    private weak var player: AVPlayer?
+    private(set) weak var player: AVPlayer?
 
     // MARK: - Init
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(style: MiniPlayerStyle) {
+        self.style = style
+        super.init(frame: .zero)
         setupCard()
         setupSubviews()
         setupGestures()
@@ -66,6 +71,7 @@ final class MiniPlayerBar: UIView {
         playerLayer?.removeFromSuperlayer()
         playerLayer = nil
         self.player = player
+        observeRate()
         guard let newPlayer = player else {
             return
         }
@@ -105,6 +111,7 @@ final class MiniPlayerBar: UIView {
         infoBar.backgroundColor = theme.surface
         titleLabel.textColor = theme.primaryText
         closeButton.setImage(closeIcon(color: theme.primaryText), for: .normal)
+        refreshPlayIcon()
     }
 
     // MARK: - Card setup
@@ -120,6 +127,7 @@ final class MiniPlayerBar: UIView {
     private func setupSubviews() {
         setupVideoContainer()
         setupInfoBar()
+        installControls()
         activateConstraints()
     }
 
@@ -166,13 +174,17 @@ final class MiniPlayerBar: UIView {
 
             titleLabel.leadingAnchor.constraint(equalTo: infoBar.leadingAnchor, constant: 8),
             titleLabel.trailingAnchor.constraint(
-                equalTo: closeButton.leadingAnchor, constant: -4
+                equalTo: closeButton.leadingAnchor, constant: style == .bar ? -48 : -4
             ),
             titleLabel.centerYAnchor.constraint(equalTo: infoBar.centerYAnchor)
         ])
     }
 
     private func activateConstraints() {
+        guard style != .bar else {
+            activateBarConstraints()
+            return
+        }
         NSLayoutConstraint.activate([
             videoContainer.topAnchor.constraint(equalTo: topAnchor),
             videoContainer.leadingAnchor.constraint(equalTo: leadingAnchor),

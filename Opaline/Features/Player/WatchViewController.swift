@@ -67,7 +67,7 @@ final class WatchViewController: UIViewController {
     var descriptionExpanded = false
     /// Raw (un-linkified) description text, kept so the attributed text can
     /// be rebuilt when the theme changes.
-    var descriptionText = ""
+    var descriptionText = "", pageChapters: [VideoChapter] = []
     /// `hasLoadedComments` separates "nothing yet" from "nothing at
     /// all": a load is always coming when the screen opens, so the
     /// empty message must not flash before the first result lands.

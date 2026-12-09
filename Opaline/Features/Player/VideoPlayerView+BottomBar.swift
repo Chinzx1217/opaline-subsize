@@ -11,6 +11,7 @@ extension VideoPlayerView {
         setupFullscreenButton()
         addBottomBarSubviews()
         activateBottomBarConstraints()
+        setupBadges()
     }
 
     private func setupTimeLabels() {

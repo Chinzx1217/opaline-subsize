@@ -600,3 +600,19 @@
 "settings.row.limit30fps" = "60fps を使わない（30fps のみ）";
 /* Added options */
 "settings.row.holdSpeed" = "長押し中の再生速度";
+/* Added options */
+"settings.row.miniPlayer" = "ミニプレーヤーの種類";
+/* Added options */
+"settings.miniPlayer.card" = "カード（従来）";
+/* Added options */
+"settings.miniPlayer.floating" = "ボタン付きカード（移動可）";
+/* Added options */
+"settings.miniPlayer.bar" = "1 行バー（スマホ風）";
+/* Added options */
+"settings.row.swipeLevels" = "全画面で上下スワイプ：左は明るさ、右は音量";
+/* Added options */
+"settings.row.dragSeek" = "左右ドラッグでシーク";
+/* Added options */
+"settings.row.volumeBalance" = "音量を一定に（大きい動画を下げる）";
+/* Added options */
+"settings.row.rememberSpeed" = "再生速度を記憶";

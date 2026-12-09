@@ -600,3 +600,19 @@
 "settings.row.limit30fps" = "不用 60 帧（只用 30 帧画质）";
 /* Added options */
 "settings.row.holdSpeed" = "长按画面时的倍速";
+/* Added options */
+"settings.row.miniPlayer" = "迷你播放器样式";
+/* Added options */
+"settings.miniPlayer.card" = "卡片（原本的）";
+/* Added options */
+"settings.miniPlayer.floating" = "带按钮的卡片（可拖到任何位置）";
+/* Added options */
+"settings.miniPlayer.bar" = "一行小条（手机那种）";
+/* Added options */
+"settings.row.swipeLevels" = "全屏上下滑：左边亮度、右边音量";
+/* Added options */
+"settings.row.dragSeek" = "左右拖动画面调进度";
+/* Added options */
+"settings.row.volumeBalance" = "音量平衡（压低太大声的视频）";
+/* Added options */
+"settings.row.rememberSpeed" = "记住播放速度";

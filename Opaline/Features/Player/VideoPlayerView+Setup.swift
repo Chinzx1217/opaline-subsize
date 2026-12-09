@@ -529,7 +529,7 @@ extension VideoPlayerView: UIGestureRecognizerDelegate {
         _ gestureRecognizer: UIGestureRecognizer,
         shouldReceive touch: UITouch
     ) -> Bool {
-        if gestureRecognizer is UILongPressGestureRecognizer {
+        if !(gestureRecognizer is UISwipeGestureRecognizer) {
             // Hold-scrub owns only the bare picture: a press landing on the
             // seek bar or any button belongs to that control (#116).
             var current = touch.view
