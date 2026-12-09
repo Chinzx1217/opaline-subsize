@@ -17,6 +17,9 @@ final class PlayerExtrasState {
     var volumeSlider: UISlider?
     /// The video the subtitle lines on screen belong to.
     var subtitleVideoId: String?
+    let clockLabel = UILabel()
+    var clockTimer: Timer?
+    var clockKey = ""
 }
 
 /// Optional drags, both off until turned on in Settings → Playback:

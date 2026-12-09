@@ -201,10 +201,7 @@ extension MiniPlayerBar {
             y: frame.midY + velocity.y * 0.18
         )
         let area = host.bounds
-        let isPastSide = landing.x < 0 || landing.x > area.maxX
-        let isPastBottom = transform.ty + velocity.y * 0.18 > bounds.height * 0.6
-        guard !isPastSide, !isPastBottom else {
-            flyOut(velocity: velocity)
+        guard !closesIfThrown(velocity: velocity) else {
             return
         }
         let corner = MiniPlayerCorner(
@@ -237,10 +234,34 @@ extension MiniPlayerBar {
         )
     }
 
-    private func flyOut(velocity: CGPoint) {
-        let isSideways = abs(velocity.x) > abs(velocity.y)
-        let side: CGFloat = velocity.x < 0 ? -500 : 500
-        let push = CGPoint(x: isSideways ? side : 0, y: isSideways ? 0 : 500)
+    /// Only a push outwards from the edge the card already rests on
+    /// closes it: off the bottom from a bottom corner, off the left from a
+    /// left corner, off the right from a right one. A drag that merely
+    /// travels from one corner to another never does, however fast.
+    private func closesIfThrown(velocity: CGPoint) -> Bool {
+        let moved = CGPoint(
+            x: transform.tx - restingTransform.tx,
+            y: transform.ty - restingTransform.ty
+        )
+        let glide = CGPoint(x: moved.x + velocity.x * 0.18, y: moved.y + velocity.y * 0.18)
+        let isLeft = restingTransform.tx < 0
+        let isTop = restingTransform.ty < 0
+        let limit = CGSize(width: bounds.width * 0.5, height: bounds.height * 0.5)
+        var push = CGPoint.zero
+        if !isTop, moved.y > 24, glide.y > limit.height, abs(moved.y) > abs(moved.x) {
+            push.y = 500
+        } else if isLeft, moved.x < -24, glide.x < -limit.width {
+            push.x = -500
+        } else if !isLeft, moved.x > 24, glide.x > limit.width {
+            push.x = 500
+        } else {
+            return false
+        }
+        flyOut(by: push)
+        return true
+    }
+
+    private func flyOut(by push: CGPoint) {
         UIView.animate(
             withDuration: 0.22,
             animations: {
