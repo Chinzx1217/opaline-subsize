@@ -14,7 +14,6 @@ extension VideoPlayerView {
         slash.textColor = durationLabel.textColor
         slash.translatesAutoresizingMaskIntoConstraints = false
         controlsView.addSubview(slash)
-        setupClockBadge()
         styleBadge(chapterButton, action: #selector(chapterTapped))
         styleBadge(qualityButton, action: #selector(qualityTapped))
         chapterButton.titleLabel?.lineBreakMode = .byTruncatingTail

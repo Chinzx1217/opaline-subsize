@@ -12,6 +12,7 @@ extension VideoPlayerView {
         addBottomBarSubviews()
         activateBottomBarConstraints()
         setupBadges()
+        setupClockBadge()
     }
 
     private func setupTimeLabels() {
