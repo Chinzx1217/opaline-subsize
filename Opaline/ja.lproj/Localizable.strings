@@ -580,3 +580,9 @@
 "player.subtitles.translate" = "自動翻訳";
 /* Playback setting: iPad opens a video in fullscreen */
 "settings.row.padFullscreen" = "動画を全画面で開く（iPad）";
+/* Added options */
+"player.menu.chapters" = "チャプター";
+/* Added options */
+"player.menu.sleepTimer" = "スリープタイマー";
+/* Added options */
+"settings.row.hideRelated" = "関連動画を隠す";

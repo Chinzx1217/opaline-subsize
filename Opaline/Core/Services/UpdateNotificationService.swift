@@ -7,12 +7,12 @@ import UserNotifications
 final class UpdateNotificationService {
     static let shared = UpdateNotificationService()
 
-    /// Master toggle for update checks; default on.
+    /// Master toggle for update checks; default off.
     static var updatesEnabled: Bool {
         get {
             let key = UserDefaultsKeys.Notifications.appUpdatesEnabled
             let exists = UserDefaults.standard.object(forKey: key) != nil
-            return exists ? UserDefaults.standard.bool(forKey: key) : true
+            return exists ? UserDefaults.standard.bool(forKey: key) : false
         }
         set {
             UserDefaults.standard.set(

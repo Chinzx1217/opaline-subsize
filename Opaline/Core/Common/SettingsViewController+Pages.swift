@@ -143,7 +143,7 @@ extension SettingsViewController {
                     .backgroundPlayback, .pipEnabled,
                     .autoZoomToFill, .hideStatusBar,
                     .autoplayEnabled, .autoplayMixEnabled,
-                    .padFullscreen
+                    .padFullscreen, .hideRelated
                 ]
             ),
             Section(

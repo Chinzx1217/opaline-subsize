@@ -39,6 +39,8 @@ extension WatchViewController: VideoPlayerViewDelegate {
                 }
             )
         }
+        items.append(contentsOf: chapterMenuItems())
+        items.append(sleepTimerMenuItem())
         if !queue.videos.isEmpty {
             items.append(
                 menuItem("player.menu.queue".localized) {

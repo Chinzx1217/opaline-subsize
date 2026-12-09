@@ -278,7 +278,7 @@ extension WatchViewController {
     }
 
     func applyRelatedVideos(from page: WatchPage) {
-        var related = page.relatedVideos
+        var related = PlayerOptions.hidesRelated ? [] : page.relatedVideos
         // Up next leads the related list, except in a queue: there it is the
         // next queued item and already sits in the section above.
         let queued = Set((page.playlistVideos ?? []).map(\.id))

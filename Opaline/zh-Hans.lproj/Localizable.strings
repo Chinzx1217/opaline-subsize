@@ -580,3 +580,9 @@
 "player.subtitles.translate" = "自动翻译";
 /* Playback setting: iPad opens a video in fullscreen */
 "settings.row.padFullscreen" = "打开视频时直接全屏（iPad）";
+/* Added options */
+"player.menu.chapters" = "章节";
+/* Added options */
+"player.menu.sleepTimer" = "睡眠定时";
+/* Added options */
+"settings.row.hideRelated" = "隐藏相关视频";

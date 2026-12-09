@@ -3,6 +3,11 @@ import UIKit
 // MARK: - Subtitle style settings
 
 extension SettingsViewController {
+    private static let toggleOptions: [Row: (key: String, title: String)] = [
+        .padFullscreen: (PlayerOptions.padFullscreenKey, "settings.row.padFullscreen"),
+        .hideRelated: (PlayerOptions.hideRelatedKey, "settings.row.hideRelated")
+    ]
+
     /// The own choices show only while the system style is not followed.
     var subtitleRows: [Row] {
         if SubtitleStyle.followsSystem {
@@ -27,13 +32,16 @@ extension SettingsViewController {
         }
     }
 
-    func makePadFullscreenCell() -> UITableViewCell {
-        let key = "openFullscreenOnPad"
+    /// The plain on/off rows: one stored flag each.
+    func makePlayerOptionCell(_ row: Row) -> UITableViewCell {
+        guard let option = Self.toggleOptions[row] else {
+            return UITableViewCell()
+        }
         return makeToggleCell(
-            "settings.row.padFullscreen".localized,
-            isOn: UserDefaults.standard.bool(forKey: key)
+            option.title.localized,
+            isOn: UserDefaults.standard.bool(forKey: option.key)
         ) {
-            UserDefaults.standard.set($0, forKey: key)
+            UserDefaults.standard.set($0, forKey: option.key)
         }
     }
 
