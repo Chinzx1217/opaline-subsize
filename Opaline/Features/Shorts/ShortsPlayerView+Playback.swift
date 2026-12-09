@@ -31,3 +31,15 @@ extension ShortsPlayerView: PlaybackContext {
 
     func setCaptionTracks(_ tracks: [SubtitleTrack]) {}
 }
+
+// MARK: - Hold for 2x
+
+extension ShortsPlayerView {
+    /// Double speed while a finger is held on the short.
+    func setBoosted(_ boosted: Bool) {
+        guard player.rate > 0 else {
+            return
+        }
+        player.rate = boosted ? 2 : 1
+    }
+}

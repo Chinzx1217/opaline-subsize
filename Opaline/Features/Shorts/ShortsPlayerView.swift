@@ -30,7 +30,7 @@ final class ShortsPlayerView: UIView {
     override static var layerClass: AnyClass { AVPlayerLayer.self }
 
     let facade = PlaybackFacade()
-    private let player = AVQueuePlayer()
+    let player = AVQueuePlayer()
     /// Internal, not private: the PlaybackContext conformance writes it
     /// from ShortsPlayerView+Playback.swift.
     let statusLabel = UILabel()
@@ -295,17 +295,5 @@ private extension ShortsPlayerView {
                 greaterThanOrEqualTo: leadingAnchor, constant: 16
             )
         ])
-    }
-}
-
-// MARK: - Hold for 2x
-
-extension ShortsPlayerView {
-    /// Double speed while a finger is held on the short.
-    func setBoosted(_ boosted: Bool) {
-        guard player.rate > 0 else {
-            return
-        }
-        player.rate = boosted ? 2 : 1
     }
 }
