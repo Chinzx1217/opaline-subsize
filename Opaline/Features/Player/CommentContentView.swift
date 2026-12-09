@@ -51,7 +51,7 @@ final class CommentContentView: UIView {
         let name = comment.isPinned
             ? "player.comments.pinned".localized(with: comment.authorName)
             : comment.authorName
-        authorLabel.text = [name, comment.publishedTime]
+        authorLabel.text = [name, comment.publishedTime, translateWord(for: comment)]
             .compactMap { $0 }
             .filter { !$0.isEmpty }
             .joined(separator: " • ")
@@ -65,7 +65,7 @@ final class CommentContentView: UIView {
         let theme = ThemeManager.shared
         likeIcon.tintColor = theme.secondaryText
         likeLabel.textColor = theme.secondaryText
-        contentTextView.attributedText = CommentBodyCache.body(for: comment)
+        contentTextView.attributedText = bodyText(for: comment)
         contentTextView.linkTextAttributes = [.foregroundColor: theme.accent]
         contentTextView.delegate = linkDelegate
         authorLabel.textColor = theme.secondaryText
@@ -80,6 +80,54 @@ final class CommentContentView: UIView {
         configure(comment, linkDelegate: linkDelegate, isReply: isReply)
     }
 
+    /// The last word of the grey line: tap it to translate, or to go back.
+    private func translateWord(for comment: Comment) -> String {
+        CommentTranslator.cached(comment.id) == nil
+            ? "comments.translate".localized
+            : "comments.original".localized
+    }
+
+    private func bodyText(for comment: Comment) -> NSAttributedString {
+        guard let translated = CommentTranslator.cached(comment.id) else {
+            return CommentBodyCache.body(for: comment)
+        }
+        return NSAttributedString(
+            string: translated,
+            attributes: [
+                .font: UIFont.systemFont(ofSize: 13),
+                .foregroundColor: ThemeManager.shared.primaryText
+            ]
+        )
+    }
+
+    @objc
+    private func translateTapped() {
+        guard let comment else {
+            return
+        }
+        if CommentTranslator.cached(comment.id) != nil {
+            CommentTranslator.forget(comment.id)
+            refreshAfterTranslation()
+            return
+        }
+        CommentTranslator.translate(id: comment.id, text: comment.content) { [weak self] _ in
+            self?.refreshAfterTranslation()
+        }
+    }
+
+    /// The body changed height: the table around it has to measure again.
+    private func refreshAfterTranslation() {
+        applyTheme()
+        var parent = superview
+        while let view = parent, !(view is UITableView) {
+            parent = view.superview
+        }
+        if let table = parent as? UITableView {
+            table.beginUpdates()
+            table.endUpdates()
+        }
+    }
+
     private func setup() {
         translatesAutoresizingMaskIntoConstraints = false
         avatarView.layer.cornerRadius = 16
@@ -87,6 +135,10 @@ final class CommentContentView: UIView {
         authorLabel.font = UIFont.systemFont(ofSize: 12)
         authorLabel.numberOfLines = 1
         LinkifiedText.configure(contentTextView)
+        authorLabel.isUserInteractionEnabled = true
+        authorLabel.addGestureRecognizer(
+            UITapGestureRecognizer(target: self, action: #selector(translateTapped))
+        )
         likeIcon.image = UIImage(named: "icon_thumb_up")?
             .withRenderingMode(.alwaysTemplate)
         likeIcon.contentMode = .scaleAspectFit

@@ -19,6 +19,19 @@ extension SettingsViewController {
         ]
     }
 
+    private static func languageName(_ code: String) -> String {
+        Locale(identifier: AppLanguage.effective.rawValue)
+            .localizedString(forIdentifier: code) ?? code
+    }
+
+    /// The language comments and auto-translated subtitles are put into.
+    func makeTranslateLanguageCell() -> UITableViewCell {
+        makeDisclosureCell(
+            "settings.row.translateLanguage".localized,
+            value: Self.languageName(CommentTranslator.language)
+        )
+    }
+
     func makeSubtitleCell(_ row: Row) -> UITableViewCell {
         if let info = subtitleRowInfo(row) {
             return makeDisclosureCell(info.title.localized, value: info.value)
@@ -55,6 +68,8 @@ extension SettingsViewController {
             pickSubtitleBackground()
         case .subtitleEdge:
             pickSubtitleEdge()
+        case .translateLanguage:
+            pickTranslateLanguage()
         default:
             return false
         }
@@ -77,6 +92,16 @@ extension SettingsViewController {
             return ("settings.row.subtitleEdge", value)
         default:
             return nil
+        }
+    }
+
+    private func pickTranslateLanguage() {
+        let codes = AppLanguage.allCases.map(\.rawValue)
+        showSubtitleChoices(
+            "settings.row.translateLanguage",
+            titles: codes.map { Self.languageName($0) }
+        ) { index in
+            CommentTranslator.language = codes[index]
         }
     }
 

@@ -586,3 +586,9 @@
 "player.menu.sleepTimer" = "睡眠計時";
 /* Added options */
 "settings.row.hideRelated" = "隱藏相關影片";
+/* Added options */
+"comments.translate" = "翻譯";
+/* Added options */
+"comments.original" = "看原文";
+/* Added options */
+"settings.row.translateLanguage" = "翻譯語言";

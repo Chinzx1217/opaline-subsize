@@ -586,3 +586,9 @@
 "player.menu.sleepTimer" = "スリープタイマー";
 /* Added options */
 "settings.row.hideRelated" = "関連動画を隠す";
+/* Added options */
+"comments.translate" = "翻訳";
+/* Added options */
+"comments.original" = "原文を表示";
+/* Added options */
+"settings.row.translateLanguage" = "翻訳の言語";

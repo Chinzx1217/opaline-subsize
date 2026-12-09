@@ -642,3 +642,9 @@
 "player.menu.sleepTimer" = "Sleep timer";
 /* Added options */
 "settings.row.hideRelated" = "Hide related videos";
+/* Added options */
+"comments.translate" = "Translate";
+/* Added options */
+"comments.original" = "Show original";
+/* Added options */
+"settings.row.translateLanguage" = "Translation language";

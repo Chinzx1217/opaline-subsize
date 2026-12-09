@@ -43,7 +43,7 @@ extension WatchViewController {
     /// YouTube's machine translation of a track into the app's language,
     /// offered when the video has no track in that language itself.
     private func translatedTrack() -> SubtitleTrack? {
-        let target = AppLanguage.effective.rawValue
+        let target = CommentTranslator.language
         let hasOwn = captionTracks.contains { $0.languageCode == target }
         let source = captionTracks.first { !$0.isAsr } ?? captionTracks.first
         guard !hasOwn,
