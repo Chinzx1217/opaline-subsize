@@ -3,7 +3,7 @@ import UIKit
 // MARK: - Panels beside a fullscreen video, and the page's tap areas
 
 extension WatchViewController {
-    private var openSidePanel: FullscreenSidePanel? {
+    var openSidePanel: FullscreenSidePanel? {
         view.window?.subviews
             .compactMap { $0 as? FullscreenSidePanel }
             .first
@@ -42,10 +42,18 @@ extension WatchViewController {
         }
         dropSheetNow()
         commentsPanel.removeFromSuperview()
-        commentsTableView.reloadData()
+        lendCommentsPanel()
         showSidePanel(commentsPanel) { [weak self] in
             self?.takeBackCommentsPanel()
         }
+    }
+
+    /// Out of the page and into a panel over the window.
+    func lendCommentsPanel() {
+        commentsPanel.setHeaderTrailingInset(56)
+        commentsTableView.contentInset.bottom = 0
+        commentsTableView.scrollIndicatorInsets.bottom = 0
+        commentsTableView.reloadData()
     }
 
     /// Title, views and date, channel and the whole description.
@@ -79,8 +87,14 @@ extension WatchViewController {
         return true
     }
 
-    private func showSidePanel(_ content: UIView, onClosed: @escaping () -> Void) {
-        guard let window = view.window, videoPlayerView?.isFullscreen == true else {
+    /// `full`: over the whole window, also from the page (the comments'
+    /// full-screen button in landscape).
+    func showSidePanel(
+        _ content: UIView,
+        full: Bool = false,
+        onClosed: @escaping () -> Void
+    ) {
+        guard let window = view.window, full || videoPlayerView?.isFullscreen == true else {
             return
         }
         openSidePanel?.removeNow()
@@ -89,13 +103,23 @@ extension WatchViewController {
             isLeft: PanelSide.commentsOnLeft,
             onClosed: onClosed
         )
+        panel.isFull = full
+        if content === commentsPanel, videoPlayerView?.isFullscreen == true {
+            panel.playerView = videoPlayerView
+            let size = videoPlayerView?.player?.currentItem?.presentationSize ?? .zero
+            if size.width > 0, size.height > 0 {
+                panel.videoAspect = size.height / size.width
+            }
+        }
         panel.frame = window.bounds
         panel.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         window.addSubview(panel)
         panel.slideIn()
     }
 
-    private func takeBackCommentsPanel() {
+    func takeBackCommentsPanel() {
+        commentsPanel.setHeaderTrailingInset(16)
+        setCommentsTextScale(full: false)
         commentsPanel.removeFromSuperview()
         commentsPanel.translatesAutoresizingMaskIntoConstraints = false
         commentsPanel.isHidden = true

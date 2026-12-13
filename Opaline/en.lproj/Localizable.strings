@@ -700,3 +700,21 @@
 "settings.row.chaptersLeft" = "Chapter list on the left side";
 /* Added options */
 "player.info.title" = "Description";
+/* Comments, live chat */
+"player.comments.reply" = "Reply";
+"player.comments.replyTo" = "Reply to %1$@";
+"player.comments.add" = "Add a comment";
+"player.comments.placeholder" = "Add a comment…";
+"player.comments.send" = "Post";
+"player.comments.signIn" = "Sign in to like, dislike, reply or comment";
+"player.comments.actionFailed" = "Couldn't send that. Try again.";
+"player.comments.postFailed" = "Couldn't post the comment";
+"player.comments.posted" = "Comment posted";
+"player.comments.replied" = "Reply posted";
+"player.comments.you" = "You";
+"player.comments.justNow" = "just now";
+"player.live.now" = "LIVE";
+"settings.row.liveChatLeft" = "Live chat on the left side";
+"settings.row.liveChatOpacity" = "Live chat background";
+"settings.liveChat.transparent" = "Transparent";
+"settings.liveChat.opaque" = "Opaque";

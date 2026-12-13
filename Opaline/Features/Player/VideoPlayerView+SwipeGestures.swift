@@ -37,6 +37,17 @@ final class PlayerExtrasState {
     var qualityMinWidth: NSLayoutConstraint?
     /// Where the last double tap landed: the seek ripple starts there.
     var tapPoint = CGPoint.zero
+    /// Live chat on/off, and the overlay it shows on the picture.
+    let chatButton = UIButton(type: .custom)
+    var onChat: (() -> Void)?
+    /// Progress ticks of a live stream, which has no time to report.
+    var onLiveTick: (() -> Void)?
+    /// How far behind the newest point a live stream plays on its own:
+    /// "LIVE" means no further back than that. Measured per item.
+    var liveBaseline: Double?
+    weak var liveItem: AVPlayerItem?
+    /// The "/" between the time and the total, hidden for a live stream.
+    weak var slashLabel: UILabel?
 }
 
 /// Optional drags, both off until turned on in Settings → Playback:

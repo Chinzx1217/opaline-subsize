@@ -10,16 +10,15 @@ final class CommentContentView: UIView {
     private let avatarView = ThumbnailImageView(frame: .zero)
     private let authorLabel = UILabel()
     private let contentTextView = UITextView()
-    /// Read-only like counter under the body — the API only offers the
-    /// action to a cookie-authenticated session, so there is nothing to tap.
-    private let likeStack = UIStackView()
-    private let likeIcon = UIImageView()
-    private let likeLabel = UILabel()
+    /// Like (with its count), dislike and reply. The page's preview row
+    /// gets no handler and shows only the count.
+    private let likeStack = CommentActionRow()
     /// Kept so a theme switch can re-render: the body's colours are baked
     /// into its attributed string, so they cannot be restyled in place.
     private var comment: Comment?
     private var isReply = false
     private weak var linkDelegate: UITextViewDelegate?
+    private var onAction: ((CommentUserAction) -> Void)?
     private var avatarSize: NSLayoutConstraint?
     private var likeBottom: NSLayoutConstraint?
     private var bodyBottom: NSLayoutConstraint?
@@ -37,11 +36,13 @@ final class CommentContentView: UIView {
     func configure(
         _ comment: Comment,
         linkDelegate: UITextViewDelegate,
-        isReply: Bool = false
+        isReply: Bool = false,
+        onAction: ((CommentUserAction) -> Void)? = nil
     ) {
         self.comment = comment
         self.isReply = isReply
         self.linkDelegate = linkDelegate
+        self.onAction = onAction
         let url = comment.authorAvatarURL.flatMap { URL(string: $0) }
         avatarView.setAvatar(url: url, name: comment.authorName)
         avatarSize?.constant = isReply ? 24 : 32
@@ -55,16 +56,12 @@ final class CommentContentView: UIView {
             .compactMap { $0 }
             .filter { !$0.isEmpty }
             .joined(separator: " • ")
-        // A comment with no likes shows no counter at all rather than "0".
-        let hasLikes = !(comment.likeCount ?? "").isEmpty
-        likeLabel.text = comment.likeCount
-        likeStack.isHidden = !hasLikes
-        bodyBottom?.isActive = false
-        likeBottom?.isActive = hasLikes
-        bodyBottom?.isActive = !hasLikes
+        authorLabel.font = UIFont.systemFont(ofSize: 12 * CommentTextScale.current)
+        // A preview of a comment with no likes shows no row at all rather
+        // than "0"; the full list always has its buttons.
+        let showsRow = onAction != nil || !(comment.likeCount ?? "").isEmpty
+        configureActionRow(comment, isShown: showsRow)
         let theme = ThemeManager.shared
-        likeIcon.tintColor = theme.secondaryText
-        likeLabel.textColor = theme.secondaryText
         contentTextView.attributedText = bodyText(for: comment)
         contentTextView.linkTextAttributes = [.foregroundColor: theme.accent]
         contentTextView.delegate = linkDelegate
@@ -77,7 +74,22 @@ final class CommentContentView: UIView {
         guard let comment, let linkDelegate else {
             return
         }
-        configure(comment, linkDelegate: linkDelegate, isReply: isReply)
+        configure(comment, linkDelegate: linkDelegate, isReply: isReply, onAction: onAction)
+    }
+
+    private func configureActionRow(_ comment: Comment, isShown: Bool) {
+        likeStack.isHidden = !isShown
+        bodyBottom?.isActive = false
+        likeBottom?.isActive = isShown
+        bodyBottom?.isActive = !isShown
+        likeStack.configure(
+            likeCount: comment.likeCount,
+            vote: CommentVoteStore.votes[comment.id],
+            showsActions: onAction != nil
+        )
+        likeStack.onAction = { [weak self] action in
+            self?.onAction?(action)
+        }
     }
 
     /// The last word of the grey line: tap it to translate, or to go back.
@@ -94,7 +106,7 @@ final class CommentContentView: UIView {
         return NSAttributedString(
             string: translated,
             attributes: [
-                .font: UIFont.systemFont(ofSize: 13),
+                .font: UIFont.systemFont(ofSize: 13 * CommentTextScale.current),
                 .foregroundColor: ThemeManager.shared.primaryText
             ]
         )
@@ -139,15 +151,6 @@ final class CommentContentView: UIView {
         authorLabel.addGestureRecognizer(
             UITapGestureRecognizer(target: self, action: #selector(translateTapped))
         )
-        likeIcon.image = UIImage(named: "icon_thumb_up")?
-            .withRenderingMode(.alwaysTemplate)
-        likeIcon.contentMode = .scaleAspectFit
-        likeLabel.font = UIFont.systemFont(ofSize: 12)
-        likeStack.axis = .horizontal
-        likeStack.alignment = .center
-        likeStack.spacing = 6
-        likeStack.addArrangedSubview(likeIcon)
-        likeStack.addArrangedSubview(likeLabel)
         for item in [avatarView, authorLabel, contentTextView, likeStack] {
             item.translatesAutoresizingMaskIntoConstraints = false
             addSubview(item)
@@ -172,10 +175,9 @@ final class CommentContentView: UIView {
             contentTextView.leadingAnchor.constraint(equalTo: authorLabel.leadingAnchor),
             contentTextView.trailingAnchor.constraint(equalTo: authorLabel.trailingAnchor),
 
-            likeIcon.widthAnchor.constraint(equalToConstant: 14),
-            likeIcon.heightAnchor.constraint(equalToConstant: 14),
-            likeStack.topAnchor.constraint(equalTo: contentTextView.bottomAnchor, constant: 6),
-            likeStack.leadingAnchor.constraint(equalTo: authorLabel.leadingAnchor)
+            likeStack.topAnchor.constraint(equalTo: contentTextView.bottomAnchor, constant: 2),
+            likeStack.leadingAnchor.constraint(equalTo: authorLabel.leadingAnchor),
+            likeStack.trailingAnchor.constraint(equalTo: trailingAnchor)
         ])
         // A hidden stack view still claims its height, so which view reaches
         // the bottom edge is swapped instead of hidden.
@@ -196,11 +198,13 @@ private enum CommentBodyCache {
 
     private static var entries: [String: NSAttributedString] = [:]
     private static var isDark = ThemeManager.shared.isDark
+    private static var scale = CommentTextScale.current
 
     static func body(for comment: Comment) -> NSAttributedString {
         let theme = ThemeManager.shared
-        if isDark != theme.isDark {
+        if isDark != theme.isDark || scale != CommentTextScale.current {
             isDark = theme.isDark
+            scale = CommentTextScale.current
             entries.removeAll()
         }
         if let cached = entries[comment.id] {
@@ -208,7 +212,7 @@ private enum CommentBodyCache {
         }
         let built = LinkifiedText.attributedString(
             from: comment.content,
-            font: UIFont.systemFont(ofSize: 13),
+            font: UIFont.systemFont(ofSize: 13 * scale),
             color: theme.primaryText,
             includeTimestamps: true
         )

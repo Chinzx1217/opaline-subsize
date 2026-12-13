@@ -177,6 +177,11 @@ extension WatchViewController {
         ])
         sheetTopConstraint = top
         view.bringSubviewToFront(content)
+        // The panel reaches the bottom edge: keep the last comment clear of
+        // the home indicator and the queue strip.
+        let bottom = view.safeAreaInsets.bottom + (queueBar.isHidden ? 0 : QueueBarView.height)
+        commentsTableView.contentInset.bottom = bottom
+        commentsTableView.scrollIndicatorInsets.bottom = bottom
     }
 
     private func attachLandscapeSheet(_ content: PlayerSheetView) {
@@ -195,6 +200,8 @@ extension WatchViewController {
         ]
         NSLayoutConstraint.activate(sheetSlot.landscape)
         sheetTopConstraint = top
+        commentsTableView.contentInset.bottom = 0
+        commentsTableView.scrollIndicatorInsets.bottom = 0
     }
 
     // MARK: - Detents
@@ -209,8 +216,11 @@ extension WatchViewController {
         return expanded ? view.safeAreaInsets.top : playerContainer.frame.maxY
     }
 
-    private func animateSheet(toExpandedDetent expanded: Bool) {
+    func animateSheet(toExpandedDetent expanded: Bool) {
         isSheetDetentExpanded = expanded
+        if presentedSheet == .comments {
+            setCommentsTextScale(full: expanded && !sheetSlot.isLandscape)
+        }
         let target = detentConstant(expanded: expanded)
         UIView.animate(
             withDuration: 0.28,

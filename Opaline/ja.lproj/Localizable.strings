@@ -644,3 +644,21 @@
 "settings.row.chaptersLeft" = "チャプター一覧を左側に表示";
 /* Added options */
 "player.info.title" = "概要";
+/* Comments, live chat */
+"player.comments.reply" = "返信";
+"player.comments.replyTo" = "%1$@ に返信";
+"player.comments.add" = "コメントを追加";
+"player.comments.placeholder" = "コメントを追加…";
+"player.comments.send" = "投稿";
+"player.comments.signIn" = "高評価・低評価・返信・コメントにはログインが必要です";
+"player.comments.actionFailed" = "送信できませんでした。もう一度お試しください";
+"player.comments.postFailed" = "コメントを投稿できませんでした";
+"player.comments.posted" = "コメントを投稿しました";
+"player.comments.replied" = "返信を投稿しました";
+"player.comments.you" = "あなた";
+"player.comments.justNow" = "たった今";
+"player.live.now" = "ライブ配信中";
+"settings.row.liveChatLeft" = "ライブチャットを左側に表示";
+"settings.row.liveChatOpacity" = "ライブチャットの背景";
+"settings.liveChat.transparent" = "透明";
+"settings.liveChat.opaque" = "不透明";

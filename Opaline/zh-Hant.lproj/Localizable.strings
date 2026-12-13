@@ -644,3 +644,21 @@
 "settings.row.chaptersLeft" = "章節面板放左邊";
 /* Added options */
 "player.info.title" = "簡介";
+/* Comments, live chat */
+"player.comments.reply" = "回覆";
+"player.comments.replyTo" = "回覆 %1$@";
+"player.comments.add" = "發表留言";
+"player.comments.placeholder" = "新增留言…";
+"player.comments.send" = "發佈";
+"player.comments.signIn" = "登入後才能按讚、倒讚、回覆或留言";
+"player.comments.actionFailed" = "傳送失敗，請再試一次";
+"player.comments.postFailed" = "留言發表失敗";
+"player.comments.posted" = "留言已發表";
+"player.comments.replied" = "回覆已發表";
+"player.comments.you" = "你";
+"player.comments.justNow" = "剛剛";
+"player.live.now" = "正在直播";
+"settings.row.liveChatLeft" = "直播聊天室放左邊";
+"settings.row.liveChatOpacity" = "直播聊天室背景";
+"settings.liveChat.transparent" = "透明";
+"settings.liveChat.opaque" = "不透明";

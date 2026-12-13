@@ -55,7 +55,8 @@ extension Array where Element == CommentThread {
         rows.reserveCapacity(count * 2)
         for (index, thread) in enumerated() {
             rows.append(.comment(thread.comment))
-            guard thread.hasReplies else {
+            // A reply posted from here opens a thread that had none.
+            guard thread.hasReplies || !thread.replies.isEmpty else {
                 continue
             }
             rows.append(.replyToggle(index))

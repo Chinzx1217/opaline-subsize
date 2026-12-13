@@ -151,8 +151,8 @@ final class WatchViewController: UIViewController {
     /// Doubles as the download button's caption: "Download" at rest, the
     /// running percentage while a job is on.
     let downloadStatusLabel = UILabel()
-    let likeCountLabel = UILabel()
-    let dislikeCountLabel = UILabel()
+    let likeCountLabel = UILabel(), dislikeCountLabel = UILabel()
+    let liveChat = LiveChatController()
     var likeCount: String?, dislikeCount: String?
     var currentLikeStatus: LikeStatus = .indifferent
 

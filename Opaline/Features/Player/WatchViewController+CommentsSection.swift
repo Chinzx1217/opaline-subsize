@@ -137,7 +137,9 @@ private extension WatchViewController {
             for: indexPath
         ) as? CommentCell
             ?? CommentCell(style: .default, reuseIdentifier: CommentCell.reuseId)
-        cell.configure(comment, linkDelegate: self, isReply: isReply)
+        cell.configure(comment, linkDelegate: self, isReply: isReply) { [weak self] action in
+            self?.handleCommentAction(action, comment: comment)
+        }
         return cell
     }
 

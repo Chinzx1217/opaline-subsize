@@ -255,6 +255,7 @@ extension VideoPlayerView {
 
     func updateProgress(time: CMTime) {
         guard duration > 0 else {
+            updateLiveProgress(time: time)
             return
         }
         let secs = CMTimeGetSeconds(time)
@@ -263,10 +264,8 @@ extension VideoPlayerView {
         // SponsorBlock, subtitles and watchtime through `onTimeUpdate`, so
         // only the seek bar work is skipped.
         //
-        // While the user drags the thumb, `onScrubChanged` owns the label
-        // and the bar's fill/thumb — the periodic observer must not fight
-        // the finger with the actual playback position (issue: label was
-        // unreadable mid-scrub).
+        // While the user drags the thumb, `onScrubChanged` owns the label and
+        // the bar — the observer must not fight the finger (#unreadable label).
         if controlsVisible, !seekBar.isScrubbing {
             // This string changes once a second; assigning it every tick
             // invalidates the label's intrinsic size and relays out the
@@ -274,6 +273,7 @@ extension VideoPlayerView {
             let stamp = timeStamp(secs)
             if currentTimeLabel.text != stamp {
                 currentTimeLabel.text = stamp
+                extras.slashLabel?.isHidden = false
             }
             seekBar.setProgress(secs / duration)
             updateBuffer(at: time)

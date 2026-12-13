@@ -103,9 +103,14 @@ extension VideoPlayerView {
 
     @objc
     private func timeTapped() {
+        // Live and behind: back to the newest point instead.
+        guard !jumpToLiveEdge() else {
+            scheduleAutoHide()
+            return
+        }
         extras.showsRemaining.toggle()
         UserDefaults.standard.set(extras.showsRemaining, forKey: Self.remainingKey)
-        if let time = player?.currentTime(), time.isNumeric {
+        if let time = player?.currentTime(), time.isNumeric, !isLiveStream {
             currentTimeLabel.text = timeStamp(CMTimeGetSeconds(time))
         }
         scheduleAutoHide()

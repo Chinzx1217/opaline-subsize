@@ -22,6 +22,13 @@ enum PanelSide {
 /// edge closes it.
 final class FullscreenSidePanel: UIView {
     let content: UIView
+    /// Covers the whole screen (the comments' full-screen button).
+    var isFull = false
+    /// Set for the comments: held upright, the picture moves to the top
+    /// and the panel takes the space under it instead of covering it.
+    weak var playerView: UIView?
+    /// Height over width of the picture, for the upright layout.
+    var videoAspect: CGFloat = 9 / 16
     private let backdrop = UIButton(type: .custom)
     private let panel = UIView()
     private let closeButton = UIButton(type: .custom)
@@ -29,8 +36,19 @@ final class FullscreenSidePanel: UIView {
     private let onClosed: () -> Void
 
     private var hiddenTransform: CGAffineTransform {
+        if isBelowVideo {
+            return CGAffineTransform(translationX: 0, y: panel.bounds.height)
+        }
         let width = panel.bounds.width
         return CGAffineTransform(translationX: isLeft ? -width : width, y: 0)
+    }
+
+    private var isBelowVideo: Bool {
+        playerView != nil && !isFull && bounds.height > bounds.width
+    }
+
+    private var videoHeight: CGFloat {
+        min(bounds.width * videoAspect, bounds.height * 0.5).rounded()
     }
 
     init(content: UIView, isLeft: Bool, onClosed: @escaping () -> Void) {
@@ -82,19 +100,63 @@ final class FullscreenSidePanel: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        backdrop.frame = bounds
+        // Upright under the picture the picture stays live: no dimming, and
+        // taps on it reach the player.
+        backdrop.frame = isBelowVideo ? .zero : bounds
         guard panel.transform.isIdentity else {
             return
         }
+        panel.frame = panelFrame()
+        // Clear of a status bar that is showing (the page in landscape).
+        let top = isBelowVideo ? 0 : safeAreaInsets.top
+        content.frame = panel.bounds.inset(by: UIEdgeInsets(top: top, left: 0, bottom: 0, right: 0))
+        closeButton.frame = CGRect(x: panel.bounds.width - 50, y: 8 + top, width: 44, height: 44)
+        let down: CGFloat = isLeft ? -.pi / 2 : .pi / 2
+        closeButton.transform = isBelowVideo ? CGAffineTransform(rotationAngle: down) : .identity
+        placePlayer()
+        // A rotation resets the player to the whole window after this pass.
+        DispatchQueue.main.async { [weak self] in
+            self?.placePlayer()
+        }
+    }
+
+    /// Animated switch between beside the picture and the whole screen.
+    func setFull(_ full: Bool) {
+        isFull = full
+        setNeedsLayout()
+        UIView.animate(withDuration: 0.25) {
+            self.layoutIfNeeded()
+        }
+    }
+
+    private func panelFrame() -> CGRect {
+        if isFull {
+            return bounds
+        }
+        if isBelowVideo {
+            let top = videoHeight
+            return CGRect(x: 0, y: top, width: bounds.width, height: bounds.height - top)
+        }
         let width = min(420, max(300, bounds.width * 0.42))
-        panel.frame = CGRect(
-            x: isLeft ? 0 : bounds.width - width,
-            y: 0,
-            width: width,
-            height: bounds.height
-        )
-        content.frame = panel.bounds
-        closeButton.frame = CGRect(x: width - 50, y: 8, width: 44, height: 44)
+        let left = isLeft ? 0 : bounds.width - width
+        return CGRect(x: left, y: 0, width: width, height: bounds.height)
+    }
+
+    /// Upright, the picture shrinks to the top strip; otherwise it fills
+    /// the screen again. A rotated (iPhone) player is left alone.
+    private func placePlayer() {
+        guard let playerView,
+              playerView.superview === superview,
+              playerView.transform.isIdentity
+        else {
+            return
+        }
+        let target = isBelowVideo
+            ? CGRect(x: 0, y: 0, width: bounds.width, height: videoHeight)
+            : bounds
+        if playerView.frame != target {
+            playerView.frame = target
+        }
     }
 
     /// Only the position moves: one transform on a single layer stays
@@ -121,6 +183,9 @@ final class FullscreenSidePanel: UIView {
     func removeNow() {
         guard superview != nil else {
             return
+        }
+        if let playerView, playerView.superview === superview, playerView.transform.isIdentity {
+            playerView.frame = bounds
         }
         removeFromSuperview()
         onClosed()

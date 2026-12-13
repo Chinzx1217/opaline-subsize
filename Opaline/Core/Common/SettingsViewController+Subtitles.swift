@@ -13,7 +13,8 @@ extension SettingsViewController {
         .volumeBalance: (VolumeBalance.enabledKey, "settings.row.volumeBalance"),
         .rememberSpeed: (PlayerOptions.rememberSpeedKey, "settings.row.rememberSpeed"),
         .commentsLeft: (PanelSide.commentsLeftKey, "settings.row.commentsLeft"),
-        .chaptersLeft: (PanelSide.chaptersLeftKey, "settings.row.chaptersLeft")
+        .chaptersLeft: (PanelSide.chaptersLeftKey, "settings.row.chaptersLeft"),
+        .liveChatLeft: (LiveChatOptions.leftKey, "settings.row.liveChatLeft")
     ]
 
     /// The style page first, then the switch that hands the look over to
@@ -42,7 +43,8 @@ extension SettingsViewController {
             .holdSpeed: pickHoldSpeed,
             .miniPlayerStyle: pickMiniPlayerStyle,
             .shortsQuality: pickShortsQuality,
-            .controlScale: pickControlScale
+            .controlScale: pickControlScale,
+            .liveChatOpacity: pickLiveChatOpacity
         ]
     }
 
@@ -139,6 +141,9 @@ extension SettingsViewController {
             return ("settings.row.shortsQuality", value)
         case .controlScale:
             return ("settings.row.controlScale", ControlScale.title(ControlScale.current))
+        case .liveChatOpacity:
+            let value = LiveChatOptions.opacityTitle(LiveChatOptions.opacity)
+            return ("settings.row.liveChatOpacity", value)
         default:
             return nil
         }
@@ -180,6 +185,17 @@ extension SettingsViewController {
             titles: choices.map { ControlScale.title($0) }
         ) { index in
             ControlScale.current = choices[index]
+        }
+    }
+
+    /// The open player picks it up on its next tick.
+    private func pickLiveChatOpacity() {
+        let choices = LiveChatOptions.opacityChoices
+        showSubtitleChoices(
+            "settings.row.liveChatOpacity",
+            titles: choices.map { LiveChatOptions.opacityTitle($0) }
+        ) { index in
+            LiveChatOptions.opacity = choices[index]
         }
     }
 

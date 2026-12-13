@@ -154,6 +154,9 @@ extension WatchViewController {
         playerView.onSkipTapped = { [weak self] in
             self?.sponsorBlock.skipCurrentSegment()
         }
+        playerView.extras.onLiveTick = { [weak self] in
+            self?.liveTick()
+        }
         if !sponsorBlock.segments.isEmpty {
             playerView.setSponsorSegments(
                 sponsorBlock.segments

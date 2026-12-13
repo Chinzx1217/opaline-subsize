@@ -38,13 +38,22 @@ final class CommentCell: UITableViewCell {
         fatalError("Not implemented")
     }
 
+    /// `onAction` turns on the like / dislike / reply buttons. A larger
+    /// text scale means the panel fills the screen: tighter side margins.
     func configure(
         _ comment: Comment,
         linkDelegate: UITextViewDelegate,
-        isReply: Bool = false
+        isReply: Bool = false,
+        onAction: ((CommentUserAction) -> Void)? = nil
     ) {
-        leading?.constant = isReply ? 16 + Self.replyIndent : 16
-        content.configure(comment, linkDelegate: linkDelegate, isReply: isReply)
+        let margin: CGFloat = CommentTextScale.current > 1 ? 10 : 16
+        leading?.constant = isReply ? margin + Self.replyIndent : margin
+        content.configure(
+            comment,
+            linkDelegate: linkDelegate,
+            isReply: isReply,
+            onAction: onAction
+        )
     }
 }
 

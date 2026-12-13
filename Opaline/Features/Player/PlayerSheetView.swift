@@ -30,6 +30,10 @@ final class PlayerSheetView: UIView {
     /// The list itself: a table view for comments, a collection view for the
     /// queue. Both are scroll views and the chrome treats them the same.
     private let list: UIScrollView
+    /// Beside the title, at its trailing end (the comments' write and
+    /// full-screen buttons).
+    private let titleButtons = UIStackView()
+    private var headerTrailing: NSLayoutConstraint?
 
     init(list: UIScrollView) {
         self.list = list
@@ -47,9 +51,25 @@ final class PlayerSheetView: UIView {
         handle.backgroundColor = theme.secondaryText
         titleLabel.textColor = theme.primaryText
         list.backgroundColor = theme.surface
-        for button in buttonStack.arrangedSubviews {
+        for button in buttonStack.arrangedSubviews + titleButtons.arrangedSubviews {
             button.tintColor = theme.primaryText
         }
+    }
+
+    /// Small buttons on the title line itself, in the order given.
+    func setTitleButtons(_ buttons: [UIButton]) {
+        titleButtons.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        buttons.forEach { titleButtons.addArrangedSubview($0) }
+        titleButtons.spacing = 14
+        titleButtons.setContentHuggingPriority(.required, for: .horizontal)
+        if titleButtons.superview == nil {
+            headerStack.addArrangedSubview(titleButtons)
+        }
+    }
+
+    /// Room on the right of the header for a close arrow laid over it.
+    func setHeaderTrailingInset(_ inset: CGFloat) {
+        headerTrailing?.constant = -inset
     }
 
     /// Buttons on the trailing edge of the header, in the order given.
@@ -150,15 +170,17 @@ final class PlayerSheetView: UIView {
             headerStack.leadingAnchor.constraint(
                 equalTo: dragRegion.leadingAnchor, constant: 16
             ),
-            headerStack.trailingAnchor.constraint(
-                equalTo: dragRegion.trailingAnchor, constant: -16
-            ),
             headerStack.bottomAnchor.constraint(equalTo: dragRegion.bottomAnchor, constant: -10),
 
             list.topAnchor.constraint(equalTo: chrome.bottomAnchor),
             list.leadingAnchor.constraint(equalTo: leadingAnchor),
             list.trailingAnchor.constraint(equalTo: trailingAnchor)
         ])
+        let trailing = headerStack.trailingAnchor.constraint(
+            equalTo: dragRegion.trailingAnchor, constant: -16
+        )
+        trailing.isActive = true
+        headerTrailing = trailing
         // Not required: while the panel is animating off-screen its height
         // goes to zero, and the handle-plus-header chain above genuinely
         // cannot compress. The table reaching the bottom is the constraint

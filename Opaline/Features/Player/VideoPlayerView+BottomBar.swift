@@ -14,6 +14,7 @@ extension VideoPlayerView {
         setupBadges()
         styleQualityButton()
         setupCommentsButton()
+        setupChatButton()
         setupTitleRow()
         setupClockBadge()
         setupTapAreas()
@@ -48,7 +49,7 @@ extension VideoPlayerView {
                 return
             }
             let target = CMTime(
-                seconds: progress * self.duration,
+                seconds: self.scrubTime(progress),
                 preferredTimescale: 600
             )
             currentPlayer.seek(
@@ -65,9 +66,7 @@ extension VideoPlayerView {
             guard let self else {
                 return
             }
-            self.currentTimeLabel.text = self.timeStamp(
-                progress * self.duration
-            )
+            self.currentTimeLabel.text = self.scrubStamp(progress)
         }
     }
 

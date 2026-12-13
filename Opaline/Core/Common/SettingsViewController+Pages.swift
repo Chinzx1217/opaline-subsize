@@ -158,7 +158,8 @@ extension SettingsViewController {
                     .autoZoomToFill, .hideStatusBar,
                     .autoplayEnabled, .autoplayMixEnabled,
                     .padFullscreen, .hideRelated, .controlScale, .miniPlayerStyle,
-                    .commentsLeft, .chaptersLeft, .swipeLevels, .dragSeek,
+                    .commentsLeft, .chaptersLeft, .liveChatLeft, .liveChatOpacity,
+                    .swipeLevels, .dragSeek,
                     .channelSpeed, .rememberSpeed, .limit30fps, .holdSpeed, .volumeBalance
                 ]
             ),
