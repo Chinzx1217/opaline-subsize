@@ -18,9 +18,7 @@ extension VideoPlayerView {
         styleBadge(chapterButton, action: #selector(chapterTapped))
         styleBadge(qualityButton, action: #selector(qualityTapped))
         chapterButton.titleLabel?.lineBreakMode = .byTruncatingTail
-        chapterButton.setContentCompressionResistancePriority(
-            .defaultLow, for: .horizontal
-        )
+        chapterButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let row = currentTimeLabel.centerYAnchor
         NSLayoutConstraint.activate([
             slash.centerYAnchor.constraint(equalTo: row),

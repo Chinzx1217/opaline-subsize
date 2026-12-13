@@ -12,6 +12,24 @@ extension VideoPlayerView {
     /// as live.
     private static let liveSlack: Double = 3
 
+    /// The seekable window of a live stream; nil for anything else.
+    var liveWindow: CMTimeRange? {
+        guard duration <= 0,
+              let item = player?.currentItem,
+              item.status == .readyToPlay,
+              item.duration.isIndefinite,
+              let range = item.seekableTimeRanges.last?.timeRangeValue,
+              range.duration.seconds > 1
+        else {
+            return nil
+        }
+        return range
+    }
+
+    var isLiveStream: Bool {
+        liveWindow != nil
+    }
+
     private static func chatIcon(isOn: Bool) -> UIImage {
         let size = CGSize(width: 26, height: 26)
         let image = UIGraphicsImageRenderer(size: size).image { _ in
@@ -39,24 +57,6 @@ extension VideoPlayerView {
             lines.stroke()
         }
         return image.withRenderingMode(.alwaysOriginal)
-    }
-
-    /// The seekable window of a live stream; nil for anything else.
-    var liveWindow: CMTimeRange? {
-        guard duration <= 0,
-              let item = player?.currentItem,
-              item.status == .readyToPlay,
-              item.duration.isIndefinite,
-              let range = item.seekableTimeRanges.last?.timeRangeValue,
-              range.duration.seconds > 1
-        else {
-            return nil
-        }
-        return range
-    }
-
-    var isLiveStream: Bool {
-        liveWindow != nil
     }
 
     func setupChatButton() {
