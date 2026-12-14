@@ -671,3 +671,11 @@
 "settings.liveChat.style.compact" = "コンパクト";
 "settings.liveChat.style.bubbles" = "吹き出し";
 "settings.liveChat.style.textOnly" = "テキストのみ";
+"player.liveChat.latest" = "最新のメッセージ";
+"player.liveChat.newMessages" = "新着メッセージ";
+"player.liveChat.replay" = "チャットのリプレイ";
+"player.liveChat.replayLocked" = "リプレイ中は送信できません";
+"player.liveChat.signIn" = "ログインするとチャットできます";
+"player.liveChat.placeholder" = "メッセージを入力…";
+"player.liveChat.tooLong" = "メッセージが長すぎます（200文字まで）";
+"player.liveChat.sendFailed" = "メッセージを送信できませんでした";

@@ -461,6 +461,11 @@ extension VideoPlayerView: UIGestureRecognizerDelegate {
         _ gestureRecognizer: UIGestureRecognizer,
         shouldReceive touch: UITouch
     ) -> Bool {
+        // A drag on the chat scrolls the chat: not the brightness or the
+        // volume, not a scrub, not the way out of fullscreen.
+        if LiveChatView.owns(touch) {
+            return false
+        }
         if !(gestureRecognizer is UISwipeGestureRecognizer) {
             // Hold-scrub owns only the bare picture: a press landing on the
             // seek bar or any button belongs to that control (#116).

@@ -10,10 +10,10 @@ enum LiveChatText {
     /// A Super Chat that names no colour gets YouTube's lowest tier.
     private static let defaultCardColor = 0xFF1E88E5
 
-    static func line(for message: LiveChatMessage, fontSize: CGFloat) -> NSAttributedString {
+    static func line(for message: LiveChatMessage, look: LiveChatLook) -> NSAttributedString {
         message.isCard
-            ? cardText(for: message, fontSize: fontSize)
-            : plainText(for: message, fontSize: fontSize)
+            ? cardText(for: message, fontSize: look.fontSize)
+            : plainText(for: message, look: look)
     }
 
     static func cardColor(of message: LiveChatMessage) -> UIColor {
@@ -23,8 +23,9 @@ enum LiveChatText {
     /// "Name  message", wrapping under the name as one paragraph.
     private static func plainText(
         for message: LiveChatMessage,
-        fontSize: CGFloat
+        look: LiveChatLook
     ) -> NSAttributedString {
+        let fontSize = look.fontSize
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = (fontSize * 0.12).rounded()
         var name = message.author
@@ -33,7 +34,7 @@ enum LiveChatText {
         }
         var nameAttributes: [NSAttributedString.Key: Any] = [
             .font: UIFont.systemFont(ofSize: fontSize - 1, weight: .medium),
-            .foregroundColor: nameColor(for: message.role),
+            .foregroundColor: nameColor(for: message.role, look: look),
             .paragraphStyle: paragraph
         ]
         if message.role == .owner {
@@ -44,7 +45,7 @@ enum LiveChatText {
         let text = NSMutableAttributedString(string: name, attributes: nameAttributes)
         text.append(NSAttributedString(string: "  " + message.text, attributes: [
             .font: UIFont.systemFont(ofSize: fontSize),
-            .foregroundColor: UIColor.white,
+            .foregroundColor: look.textColor,
             .paragraphStyle: paragraph
         ]))
         return text
@@ -83,10 +84,13 @@ enum LiveChatText {
         return text
     }
 
-    private static func nameColor(for role: LiveChatMessage.Role) -> UIColor {
+    private static func nameColor(
+        for role: LiveChatMessage.Role,
+        look: LiveChatLook
+    ) -> UIColor {
         switch role {
         case .viewer:
-            return UIColor(white: 1, alpha: 0.7)
+            return look.nameColor
         case .member:
             return memberColor
         case .moderator:

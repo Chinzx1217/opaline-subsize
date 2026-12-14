@@ -3,23 +3,42 @@ import UIKit
 /// What every row of the chat is drawn with: the settings, read once for
 /// all the rows on screen.
 struct LiveChatLook {
-    static var current: LiveChatLook {
+    /// Over the picture: white text, on a dark panel or with a shadow.
+    static var overlay: LiveChatLook {
         let style = LiveChatStyle.current
         let opacity = CGFloat(LiveChatOptions.opacity)
         return LiveChatLook(
             style: style,
             fontSize: LiveChatOptions.fontSize,
-            bubbleAlpha: max(0.35, opacity) * 0.85,
-            hasShadow: !style.hasPanel || opacity < 0.5
+            bubbleColor: UIColor(white: 0, alpha: max(0.35, opacity) * 0.85),
+            hasShadow: !style.hasPanel || opacity < 0.5,
+            textColor: .white,
+            nameColor: UIColor(white: 1, alpha: 0.7)
         )
     }
 
     let style: LiveChatStyle
     let fontSize: CGFloat
-    /// How dark the bubble behind a message is, in the bubbles style.
-    let bubbleAlpha: CGFloat
+    /// The bubble behind a message, in the bubbles style.
+    let bubbleColor: UIColor
     /// Nothing solid behind the text: it needs a shadow to stay readable.
     let hasShadow: Bool
+    let textColor: UIColor
+    /// An ordinary viewer's name; the other roles keep YouTube's colours.
+    let nameColor: UIColor
+
+    /// On the page, beside or under the video: the same style and size in
+    /// the colours of the app's theme.
+    static func docked(_ theme: ThemeManager) -> LiveChatLook {
+        LiveChatLook(
+            style: LiveChatStyle.current,
+            fontSize: LiveChatOptions.fontSize,
+            bubbleColor: theme.primaryText.withAlphaComponent(0.08),
+            hasShadow: false,
+            textColor: theme.primaryText,
+            nameColor: theme.secondaryText
+        )
+    }
 }
 
 /// One message of the chat: the author's picture, then the name in grey and
@@ -56,7 +75,7 @@ final class LiveChatRowView: UIView {
         isUserInteractionEnabled = false
         setupCard(for: message)
         label.numberOfLines = 0
-        label.attributedText = LiveChatText.line(for: message, fontSize: look.fontSize)
+        label.attributedText = LiveChatText.line(for: message, look: look)
         if look.hasShadow, !isCard, look.style != .bubbles {
             label.layer.shadowColor = UIColor.black.cgColor
             label.layer.shadowOffset = CGSize(width: 0, height: 1)
@@ -95,7 +114,7 @@ final class LiveChatRowView: UIView {
         card.layer.cornerRadius = isBubble ? min(16, lineHeight * 0.7) : 8
         card.backgroundColor = isCard
             ? LiveChatText.cardColor(of: message)
-            : UIColor(white: 0, alpha: look.bubbleAlpha)
+            : look.bubbleColor
         addSubview(card)
     }
 

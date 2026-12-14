@@ -260,7 +260,9 @@ private extension PlayerPanelViewController {
     func isControlView(_ view: UIView?) -> Bool {
         var current = view
         while let candidate = current {
-            if candidate is UIControl || candidate is ChapterPanelView {
+            // A list of the player's own scrolls under the finger instead.
+            let isOwnList = candidate is ChapterPanelView || candidate is LiveChatView
+            if candidate is UIControl || isOwnList {
                 return true
             }
             current = candidate.superview

@@ -31,15 +31,15 @@ final class PlayerSheetView: UIView {
     /// hiding the sort bar collapses the space it took with it.
     private let chrome = UIStackView()
     /// The list itself: a table view for comments, a collection view for the
-    /// queue. Both are scroll views and the chrome treats them the same.
-    private let list: UIScrollView
+    /// queue, the chat's own view. The chrome treats them the same.
+    private let list: UIView
     /// Beside the title, at its trailing end (the comments' write and
     /// full-screen buttons).
     private let titleButtons = UIStackView()
     private var headerTrailing: NSLayoutConstraint?
     private var listBottom: NSLayoutConstraint?
 
-    init(list: UIScrollView) {
+    init(list: UIView) {
         self.list = list
         super.init(frame: .zero)
         setup()

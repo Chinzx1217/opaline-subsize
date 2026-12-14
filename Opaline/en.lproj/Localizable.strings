@@ -727,3 +727,11 @@
 "settings.liveChat.style.compact" = "Compact";
 "settings.liveChat.style.bubbles" = "Bubbles";
 "settings.liveChat.style.textOnly" = "Text only";
+"player.liveChat.latest" = "Latest messages";
+"player.liveChat.newMessages" = "New messages";
+"player.liveChat.replay" = "Chat replay";
+"player.liveChat.replayLocked" = "Chat replay: messages can't be sent";
+"player.liveChat.signIn" = "Sign in to chat";
+"player.liveChat.placeholder" = "Chat…";
+"player.liveChat.tooLong" = "Message too long (200 characters at most)";
+"player.liveChat.sendFailed" = "Couldn't send the message";

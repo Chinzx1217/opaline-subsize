@@ -671,3 +671,11 @@
 "settings.liveChat.style.compact" = "紧凑";
 "settings.liveChat.style.bubbles" = "气泡";
 "settings.liveChat.style.textOnly" = "纯文字";
+"player.liveChat.latest" = "最新消息";
+"player.liveChat.newMessages" = "有新消息";
+"player.liveChat.replay" = "聊天重播";
+"player.liveChat.replayLocked" = "聊天重播，无法发送消息";
+"player.liveChat.signIn" = "登录后可发送消息";
+"player.liveChat.placeholder" = "发送消息…";
+"player.liveChat.tooLong" = "消息过长（最多 200 字）";
+"player.liveChat.sendFailed" = "消息发送失败";

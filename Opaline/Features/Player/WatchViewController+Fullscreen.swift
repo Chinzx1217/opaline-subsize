@@ -14,6 +14,7 @@ extension WatchViewController {
             return
         }
         detachPlayerToWindow(playerView, window: window)
+        placeLiveChat(on: playerView)
         updateQueueBar()
         setNeedsStatusBarAppearanceUpdate()
         setNeedsUpdateOfHomeIndicatorAutoHidden()
@@ -127,5 +128,6 @@ extension WatchViewController {
         setNeedsUpdateOfHomeIndicatorAutoHidden()
         updateLayoutForSize()
         updateQueueBar()
+        placeLiveChat(on: playerView)
     }
 }

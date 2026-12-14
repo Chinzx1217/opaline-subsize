@@ -80,7 +80,7 @@ final class VideoPlayerView: UIView {
 
     // MARK: - Controls
 
-    let controlsView = UIView()
+    let controlsView: UIView = PassthroughView()
     let spinner = UIActivityIndicatorView(
         style: .whiteLarge
     )

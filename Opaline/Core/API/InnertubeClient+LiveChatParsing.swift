@@ -60,7 +60,7 @@ extension InnertubeClient {
 
     /// One action of a live chat is one message; one of a replay wraps
     /// the messages written at the same moment of the video.
-    private static func chatMessages(_ action: [String: Any]) -> [LiveChatMessage] {
+    static func chatMessages(_ action: [String: Any]) -> [LiveChatMessage] {
         guard let replay = action["replayChatItemAction"] as? [String: Any] else {
             return chatMessage(action, offset: nil).map { [$0] } ?? []
         }
@@ -155,7 +155,7 @@ extension InnertubeClient {
 
     /// Text runs, with each emoji as its character (or its `:name:` when it
     /// is a channel's own picture emoji).
-    private static func messageText(_ value: Any?) -> String {
+    static func messageText(_ value: Any?) -> String {
         let runs = (value as? [String: Any])?["runs"] as? [[String: Any]] ?? []
         return runs.map(runText).joined()
     }
@@ -171,7 +171,7 @@ extension InnertubeClient {
         return emoji?["emojiId"] as? String ?? ""
     }
 
-    private static func firstDict(_ key: String, in value: Any, depth: Int) -> [String: Any]? {
+    static func firstDict(_ key: String, in value: Any, depth: Int) -> [String: Any]? {
         guard depth < 30 else {
             return nil
         }

@@ -72,6 +72,7 @@ extension WatchViewController {
         commentPreviewContentView.applyTheme()
         commentsPanel.applyTheme(theme)
         loadedQueuePanel?.applyTheme(theme)
+        liveChat.loadedPanel?.applyTheme(theme)
         commentsTableView.reloadData()
     }
 

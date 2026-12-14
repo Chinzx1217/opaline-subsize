@@ -4,6 +4,7 @@ import UIKit
 enum PlayerSheetKind {
     case comments
     case queue
+    case chat
 }
 
 /// Presentation for the sliding panel (`PlayerSheetView`), whichever of the
@@ -77,6 +78,9 @@ extension WatchViewController {
     func collapseSheet() {
         guard presentedSheet != nil else {
             return
+        }
+        if presentedSheet == .chat {
+            liveChatSheetClosed()
         }
         presentedSheet = nil
         view.endEditing(true)

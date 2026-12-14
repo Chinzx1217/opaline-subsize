@@ -47,6 +47,8 @@ extension CommentComposerBar {
         textView.delegate = self
         placeholder.font = font
         placeholder.text = "player.comments.placeholder".localized
+        placeholder.adjustsFontSizeToFitWidth = true
+        placeholder.minimumScaleFactor = 0.7
         field.layer.cornerRadius = Self.minHeight / 2
         field.layer.masksToBounds = true
         avatarView.contentMode = .scaleAspectFill

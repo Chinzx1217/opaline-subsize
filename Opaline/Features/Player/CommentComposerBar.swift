@@ -15,6 +15,8 @@ final class CommentComposerBar: UIView {
     var onSend: ((String, Comment?) -> Void)?
     /// Asked before the keyboard comes up; false keeps it down.
     var canBegin: (() -> Bool)?
+    /// A chat is written in line after line: the keyboard stays up.
+    var keepsKeyboard = false
 
     let divider = UIView()
     let column = UIStackView()
@@ -97,6 +99,21 @@ final class CommentComposerBar: UIView {
         textView.text = ""
         setReplyTarget(nil)
         textView.resignFirstResponder()
+        refresh()
+    }
+
+    /// A box that cannot be written in says why where its hint would be
+    /// (the chat of a replay, a chat for members only); with no reason it
+    /// shows `hint` and takes text.
+    func setLocked(reason: String?, hint: String) {
+        let isLocked = reason != nil
+        placeholder.text = reason ?? hint
+        textView.isEditable = !isLocked
+        avatarView.alpha = isLocked ? 0.4 : 1
+        if isLocked {
+            textView.text = ""
+            textView.resignFirstResponder()
+        }
         refresh()
     }
 
@@ -225,7 +242,9 @@ final class CommentComposerBar: UIView {
         }
         isSending = true
         refresh()
-        textView.resignFirstResponder()
+        if !keepsKeyboard {
+            textView.resignFirstResponder()
+        }
         onSend?(text, replyTarget)
     }
 }
