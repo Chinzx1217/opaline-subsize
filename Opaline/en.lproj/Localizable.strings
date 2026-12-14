@@ -740,3 +740,11 @@
 "player.delete.failed" = "Couldn't delete";
 "player.delete.done" = "Deleted";
 "player.liveChat.tvCannotSend" = "YouTube's TV sign-in can't send live chat";
+"player.liveChat.mode.danmaku" = "Danmaku mode";
+"player.liveChat.mode.list" = "List mode";
+"player.liveChat.webOffer" = "Tap to send with web chat (the TV sign-in can't)";
+"player.liveChat.web.title" = "Send with web chat";
+"player.liveChat.web.note" = "This opens YouTube's own chat page. You sign in to Google there yourself and write in YouTube's box. The app reads nothing from that page. The page is heavy and may be slow on this device.";
+"player.liveChat.web.open" = "Open";
+"player.liveChat.web.chat" = "Chat";
+"player.liveChat.web.crashed" = "The page ran out of memory and was closed by the system.";

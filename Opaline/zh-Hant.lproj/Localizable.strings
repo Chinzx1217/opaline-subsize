@@ -684,3 +684,11 @@
 "player.delete.failed" = "刪除失敗";
 "player.delete.done" = "已刪除";
 "player.liveChat.tvCannotSend" = "YouTube 的電視登入方式無法傳送聊天訊息";
+"player.liveChat.mode.danmaku" = "彈幕模式";
+"player.liveChat.mode.list" = "列表模式";
+"player.liveChat.webOffer" = "點此用網頁聊天傳送（電視登入無法傳送）";
+"player.liveChat.web.title" = "用網頁聊天傳送";
+"player.liveChat.web.note" = "這會開啟 YouTube 自己的聊天網頁。你需要在網頁裡自行登入 Google，並在 YouTube 的輸入框裡傳送。App 不會讀取該網頁的任何內容。此網頁較重，在本裝置上可能較慢。";
+"player.liveChat.web.open" = "開啟";
+"player.liveChat.web.chat" = "聊天";
+"player.liveChat.web.crashed" = "網頁記憶體不足，已被系統關閉。";

@@ -80,8 +80,8 @@ extension InnertubeClient {
 
 extension ChannelInfo {
     /// Fills in the subscriber count when this copy came without one.
-    func withSubscribers(_ text: String?) -> ChannelInfo {
-        guard subscriberCountText?.isEmpty != false, let text else {
+    func withSubscribers(_ found: @autoclosure () -> String?) -> ChannelInfo {
+        guard subscriberCountText?.isEmpty != false, let text = found() else {
             return self
         }
         return ChannelInfo(

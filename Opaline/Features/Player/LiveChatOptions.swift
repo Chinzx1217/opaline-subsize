@@ -91,6 +91,13 @@ enum LiveChatOptions {
         set { UserDefaults.standard.set(newValue, forKey: "liveChat_sendRefused") }
     }
 
+    /// In fullscreen: the messages fly across the picture (弹幕) instead
+    /// of standing in a list. Switched by a long press on the chat button.
+    static var isDanmaku: Bool {
+        get { UserDefaults.standard.bool(forKey: "liveChat_danmaku") }
+        set { UserDefaults.standard.set(newValue, forKey: "liveChat_danmaku") }
+    }
+
     static var isLeft: Bool {
         UserDefaults.standard.bool(forKey: leftKey)
     }

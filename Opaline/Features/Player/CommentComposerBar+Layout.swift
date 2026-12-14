@@ -108,6 +108,37 @@ extension CommentComposerBar {
         columnBottom = bottom
         NSLayoutConstraint.activate(fieldConstraints() + [height, bottom])
         NSLayoutConstraint.activate(frameConstraints())
+        setupLockButton()
+    }
+
+    /// Lies over the field while the box is locked, so that a tap on it
+    /// can be answered (the chat offers its web page there).
+    private func setupLockButton() {
+        lockButton.isHidden = true
+        lockButton.translatesAutoresizingMaskIntoConstraints = false
+        lockButton.addTarget(self, action: #selector(lockedTapped), for: .touchUpInside)
+        field.addSubview(lockButton)
+        NSLayoutConstraint.activate([
+            lockButton.topAnchor.constraint(equalTo: field.topAnchor),
+            lockButton.bottomAnchor.constraint(equalTo: field.bottomAnchor),
+            lockButton.leadingAnchor.constraint(equalTo: field.leadingAnchor),
+            lockButton.trailingAnchor.constraint(equalTo: field.trailingAnchor)
+        ])
+    }
+
+    @objc
+    private func lockedTapped() {
+        onLockedTap?()
+    }
+
+    /// How much of this bar's panel the keyboard covers, measured from the
+    /// bar's own bottom edge: right in any of the places the panel lives.
+    func overlap(ofKeyboardAt frame: CGRect) -> CGFloat {
+        guard let window, frame.height > 0 else {
+            return 0
+        }
+        let local = convert(frame, from: window.screen.coordinateSpace)
+        return min(max(0, bounds.maxY - local.minY), window.bounds.height)
     }
 
     private func fieldConstraints() -> [NSLayoutConstraint] {

@@ -20,6 +20,13 @@ enum LiveChatText {
         color(argb: message.bodyColor ?? defaultCardColor)
     }
 
+    /// Dark on the light tiers of a card, white on the others.
+    static func cardInk(of message: LiveChatMessage) -> UIColor {
+        isLight(argb: message.bodyColor ?? defaultCardColor)
+            ? UIColor(white: 0.07, alpha: 1)
+            : UIColor.white
+    }
+
     /// "Name  message", wrapping under the name as one paragraph.
     private static func plainText(
         for message: LiveChatMessage,
@@ -57,9 +64,7 @@ enum LiveChatText {
         for message: LiveChatMessage,
         fontSize: CGFloat
     ) -> NSAttributedString {
-        let ink = isLight(argb: message.bodyColor ?? defaultCardColor)
-            ? UIColor(white: 0.07, alpha: 1)
-            : UIColor.white
+        let ink = cardInk(of: message)
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = (fontSize * 0.12).rounded()
         let text = NSMutableAttributedString(string: message.author, attributes: [

@@ -13,6 +13,8 @@ extension LiveChatController {
     /// A replay that named no next page is asked again after this much
     /// video: it was the end of the chat, or a hiccup.
     private static let replayRetry: Double = 30
+    private static let replayStall: TimeInterval = 25
+    private static let maxPending = 400
 
     /// A page cut off at its size limit holds the first fraction of a
     /// second of a very busy chat; spread over the step it stands for, the
@@ -50,7 +52,7 @@ extension LiveChatController {
             return
         }
         pending = []
-        seen = []
+        seen.removeAll()
         clearViews()
     }
 
@@ -62,9 +64,20 @@ extension LiveChatController {
             return
         }
         pending.removeFirst(due.count)
-        let shown = Array(due.suffix(due.count > 20 ? 10 : 3))
-        overlay.append(shown)
-        docked.append(shown)
+        present(Array(due.suffix(due.count > 20 ? 10 : 3)))
+    }
+
+    /// Runs on the player's ticks: a page that never came back is given
+    /// up, so that the next one can be asked for.
+    func watchReplay() {
+        guard isFetching, let askedAt,
+              Date().timeIntervalSince(askedAt) > Self.replayStall
+        else {
+            return
+        }
+        cancelRequests()
+        failures += 1
+        nextFetch = Date().addingTimeInterval(Self.retryDelay(after: failures))
     }
 
     func readOn(at position: Double) {
@@ -90,24 +103,39 @@ extension LiveChatController {
 
     func fetchReplay(_ token: String, offset: Double, isFirst: Bool) {
         isFetching = true
+        askedAt = Date()
         let run = generation
         reader.fetchLiveChat(continuation: token, replayOffset: offset) { [weak self] result in
             guard let self, self.generation == run else {
                 return
             }
             self.isFetching = false
-            guard case .success(let page) = result else {
-                self.nextFetch = Date().addingTimeInterval(5)
-                return
-            }
-            self.nextFetch = Date().addingTimeInterval(0.5)
-            self.needsFirstPage = false
-            let isFull = page.messages.count >= Self.fullPage
-            self.nextOffset = Int(offset) + (isFull ? Self.replayStep : Self.quietStep)
-            self.retryPosition = offset + Self.replayRetry
-            self.continuation = page.continuation
-            let fresh = self.unseen(page.messages)
-            self.pending.append(contentsOf: isFirst ? fresh : Self.paced(fresh, from: offset))
+            self.askedAt = nil
+            self.took(result, at: offset, isFirst: isFirst)
+        }
+    }
+
+    private func took(_ result: Result<LiveChatPage, Error>, at offset: Double, isFirst: Bool) {
+        guard case .success(let page) = result else {
+            // Slower each time, as for a chat that is live.
+            failures += 1
+            nextFetch = Date().addingTimeInterval(Self.retryDelay(after: failures))
+            return
+        }
+        failures = 0
+        nextFetch = Date().addingTimeInterval(0.5)
+        needsFirstPage = false
+        let isFull = page.messages.count >= Self.fullPage
+        nextOffset = Int(offset) + (isFull ? Self.replayStep : Self.quietStep)
+        retryPosition = offset + Self.replayRetry
+        continuation = page.continuation
+        let fresh = unseen(page.messages)
+        pending.append(contentsOf: isFirst ? fresh : Self.paced(fresh, from: offset))
+        // A player far behind what was read (a long stall) must not let
+        // the unread pile grow without end.
+        let extra = pending.count - Self.maxPending
+        if extra > 0 {
+            pending.removeFirst(extra)
         }
     }
 }

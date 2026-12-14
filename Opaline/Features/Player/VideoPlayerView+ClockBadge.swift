@@ -116,6 +116,8 @@ extension VideoPlayerView {
             }
             self.refreshClockBadge()
         }
+        // A clock that shows minutes need not wake the processor on time.
+        extras.clockTimer?.tolerance = 0.3
     }
 
     /// Only redrawn while it can be seen: fullscreen, controls up.

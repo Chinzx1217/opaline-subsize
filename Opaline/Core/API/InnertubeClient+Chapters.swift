@@ -9,15 +9,13 @@ extension InnertubeClient {
     static func parseChapters(_ json: [String: Any]) -> [VideoChapter] {
         var bar: [VideoChapter] = []
         var list: [VideoChapter] = []
-        // Where chapters live; the whole response only when they are not there.
+        // Where chapters live. The rest of the response is not searched:
+        // it never held any, and walking all of it for every video without
+        // chapters cost time while that video was starting.
         for key in ["playerOverlays", "engagementPanels"] {
             if let part = json[key] {
                 collectChapters(in: part, bar: &bar, list: &list, depth: 0)
             }
-        }
-        if bar.count < 2, list.count < 2 {
-            (bar, list) = ([], [])
-            collectChapters(in: json, bar: &bar, list: &list, depth: 0)
         }
         let found = bar.count >= 2 ? bar : list
         var seen = Set<Int>()

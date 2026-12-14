@@ -63,14 +63,15 @@ extension InnertubeClient {
         _ json: [String: Any],
         fallbackVideo: Video
     ) -> ChannelInfo? {
-        let subscribers = ownerSubscriberText(json)
+        // Looked for only when the count is missing: it is one more walk
+        // through the whole response.
         if let info = parseAvatarLockup(
             json, fallbackVideo: fallbackVideo
         ) {
-            return completed(info, from: json).withSubscribers(subscribers)
+            return completed(info, from: json).withSubscribers(ownerSubscriberText(json))
         }
         return derivedChannelInfo(json, fallbackVideo: fallbackVideo)?
-            .withSubscribers(subscribers)
+            .withSubscribers(ownerSubscriberText(json))
     }
 
     /// A lockup can parse without a thumbnail or a name; the owner renderer

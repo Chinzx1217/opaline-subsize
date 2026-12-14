@@ -7,6 +7,9 @@ extension WatchViewController {
     /// An ordinary video is only asked whether it has a chat replay once
     /// it has played this long: skipping through a list asks nothing.
     private static let replayLookupDelay: Double = 2
+    /// And this long when the player has not said whether the video ever
+    /// was a stream: well clear of the start.
+    private static let unknownLookupDelay: Double = 10
     /// A page squeezed smaller than this (the mini player) shows no panel.
     private static let minPageHeight: CGFloat = 320
 
@@ -66,13 +69,16 @@ extension WatchViewController {
             playerView.extras.onChat = { [weak self] in
                 self?.toggleLiveChat()
             }
+            playerView.extras.onChatHold = { [weak self] in
+                self?.switchChatMode()
+            }
         }
         let videoId = initialVideo.id
         guard liveChat.videoId != videoId else {
             followLiveChat(on: playerView, at: time)
             return
         }
-        guard playerView.isLiveStream || time >= Self.replayLookupDelay else {
+        guard isChatLookupDue(on: playerView, at: time) else {
             return
         }
         playerView.setChatButton(visible: false, isOn: false)
@@ -92,10 +98,15 @@ extension WatchViewController {
     func placeLiveChat(on playerView: VideoPlayerView) {
         let isOn = liveChat.hasChat && liveChat.isWanted
         let isInPicture = playerView.isFullscreen
-        liveChat.overlay.isActive = isOn && isInPicture
+        let flies = isOn && isInPicture && LiveChatOptions.isDanmaku
+        liveChat.overlay.isActive = isOn && isInPicture && !flies
+        liveChat.danmaku.isActive = flies
         liveChat.docked.isActive = isOn && !isInPicture
-        if isOn, isInPicture {
+        if liveChat.overlay.isActive {
             liveChat.overlay.place(in: playerView)
+        }
+        if flies {
+            liveChat.danmaku.place(in: playerView)
         }
         guard isOn, !isInPicture else {
             if presentedSheet == .chat {
@@ -120,9 +131,52 @@ extension WatchViewController {
             return
         }
         placeLiveChat(on: playerView)
-        if isOn {
-            liveChat.tick(position: time)
+        guard isOn else {
+            return
         }
+        // Asked for only while it can be seen: not behind another panel,
+        // not on a page too small to show it.
+        let chat = liveChat
+        // Does nothing while it runs; a chat that was stopped under a
+        // video that plays on is taken up again.
+        chat.start()
+        chat.setShown(chat.overlay.isActive || chat.danmaku.isActive || presentedSheet == .chat)
+        chat.tick(position: time)
+    }
+
+    /// The question costs a second watch page, larger than the first. A
+    /// stream that is live asks at once; a video the player says once was
+    /// a stream asks when it has played a little; an ordinary video never
+    /// asks, so nothing extra is loaded or read while it starts and plays.
+    private func isChatLookupDue(on playerView: VideoPlayerView, at time: Double) -> Bool {
+        if playerView.isLiveStream {
+            return true
+        }
+        switch LiveContentHint.isLiveContent(initialVideo.id) {
+        case .some(true):
+            return time >= Self.replayLookupDelay
+        case .some(false):
+            return false
+        case .none:
+            return time >= Self.unknownLookupDelay
+        }
+    }
+
+    /// A long press on the chat button in fullscreen: the list over the
+    /// picture, or the messages flying across it. Remembered; a chat that
+    /// was off comes on in the mode chosen.
+    func switchChatMode() {
+        guard let playerView = videoPlayerView, playerView.isFullscreen, liveChat.hasChat else {
+            return
+        }
+        LiveChatOptions.isDanmaku.toggle()
+        liveChat.isWanted = true
+        applyLiveChatState(on: playerView)
+        let mode = LiveChatOptions.isDanmaku ? "danmaku" : "list"
+        let key = "player.liveChat.mode." + mode
+        // Clear of the seek bar and the row of buttons above it.
+        let inset = (60 + 36 * playerView.extras.controlScale).rounded()
+        ToastView.show(key.localized, in: playerView, bottomInset: inset)
     }
 
     private func applyLiveChatState(on playerView: VideoPlayerView) {

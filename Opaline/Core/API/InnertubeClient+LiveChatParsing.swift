@@ -16,7 +16,11 @@ extension InnertubeClient {
     private static let membershipColor = 0xFF0F9D58
 
     static func liveChatStart(in json: [String: Any]) -> LiveChatStart? {
-        guard let renderer = firstDict("liveChatRenderer", in: json, depth: 0),
+        // Where the web page keeps it; anywhere else only if it is not there.
+        let page = (json["contents"] as? [String: Any])?["twoColumnWatchNextResults"]
+        let bar = (page as? [String: Any])?["conversationBar"] as? [String: Any]
+        let known = bar?["liveChatRenderer"] as? [String: Any]
+        guard let renderer = known ?? firstDict("liveChatRenderer", in: json, depth: 0),
               let entries = renderer["continuations"] as? [[String: Any]],
               let token = nextChatToken(entries)
         else {

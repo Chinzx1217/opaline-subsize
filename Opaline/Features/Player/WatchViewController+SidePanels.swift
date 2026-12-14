@@ -1,3 +1,4 @@
+import AVFoundation
 import UIKit
 
 // MARK: - Panels beside a fullscreen video, and the page's tap areas
@@ -156,7 +157,27 @@ extension WatchViewController {
 
     /// The watch page does not always carry the subscriber count; the
     /// channel itself does.
-    func fetchSubscriberCount(channelId: String) {
+    ///
+    /// Not while the video is starting: the channel's page is a large
+    /// answer to read, and the count can wait until the picture moves.
+    func fetchSubscriberCount(channelId: String, attempt: Int = 0) {
+        let videoId = initialVideo.id
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+            guard let self, self.initialVideo.id == videoId,
+                  self.channelMetaLabel.text?.isEmpty != false
+            else {
+                return
+            }
+            let played = self.videoPlayerView?.player?.currentTime().seconds ?? 0
+            if played.isFinite, played < 1, attempt < 3 {
+                self.fetchSubscriberCount(channelId: channelId, attempt: attempt + 1)
+            } else {
+                self.loadSubscriberCount(channelId: channelId)
+            }
+        }
+    }
+
+    private func loadSubscriberCount(channelId: String) {
         let videoId = initialVideo.id
         channelInfoStore.fetch(channelId: channelId) { [weak self] result in
             DispatchQueue.main.async {

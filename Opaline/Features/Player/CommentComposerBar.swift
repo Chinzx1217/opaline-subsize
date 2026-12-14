@@ -17,6 +17,9 @@ final class CommentComposerBar: UIView {
     var canBegin: (() -> Bool)?
     /// A chat is written in line after line: the keyboard stays up.
     var keepsKeyboard = false
+    /// A tap on the box while it is locked; nil leaves it without one.
+    var onLockedTap: (() -> Void)?
+    let lockButton = UIButton(type: .custom)
 
     let divider = UIView()
     let column = UIStackView()
@@ -110,6 +113,7 @@ final class CommentComposerBar: UIView {
         placeholder.text = reason ?? hint
         textView.isEditable = !isLocked
         avatarView.alpha = isLocked ? 0.4 : 1
+        lockButton.isHidden = !isLocked
         if isLocked {
             textView.text = ""
             textView.resignFirstResponder()
@@ -201,16 +205,6 @@ final class CommentComposerBar: UIView {
         UIView.animate(withDuration: duration) {
             self.superview?.layoutIfNeeded()
         }
-    }
-
-    /// How much of this bar's panel the keyboard covers, measured from the
-    /// bar's own bottom edge: right in any of the places the panel lives.
-    private func overlap(ofKeyboardAt frame: CGRect) -> CGFloat {
-        guard let window, frame.height > 0 else {
-            return 0
-        }
-        let local = convert(frame, from: window.screen.coordinateSpace)
-        return min(max(0, bounds.maxY - local.minY), window.bounds.height)
     }
 
     @objc

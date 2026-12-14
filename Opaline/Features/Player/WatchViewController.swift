@@ -279,6 +279,7 @@ final class WatchViewController: UIViewController {
         if isDismissing {
             pageLoadToken.cancel()
             videoPlayerView?.player?.pause()
+            liveChat.stop()
         }
     }
 

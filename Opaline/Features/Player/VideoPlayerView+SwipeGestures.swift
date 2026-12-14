@@ -42,6 +42,11 @@ final class PlayerExtrasState {
     /// Live chat on/off, and the overlay it shows on the picture.
     let chatButton = UIButton(type: .system)
     var onChat: (() -> Void)?
+    /// A long press on that button: the list, or the messages flying by.
+    var onChatHold: (() -> Void)?
+    /// What the once-a-second part of the progress tick last ran for.
+    var slowTickKey = 0
+    var lastSlowTick = Date.distantPast
     /// Progress ticks of a live stream, which has no time to report.
     var onLiveTick: (() -> Void)?
     /// How far behind the newest point a live stream plays on its own:

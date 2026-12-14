@@ -4,15 +4,43 @@ import UIKit
 // MARK: - Chapter button, quality button, stable volume
 
 extension WatchViewController {
-    /// Runs with the player's progress ticks. Everything here only writes
-    /// when a value actually changed, so it is cheap to call that often —
-    /// and it survives every player rebuild without being wired into each.
+    /// Runs with the player's progress ticks, ten times a second. Only the
+    /// subtitles and the chat need looking at that often; the rest waits
+    /// for `slowTick`.
     func playerTick(at time: Double) {
         guard let playerView = videoPlayerView else {
             return
         }
         dropStaleSubtitles(on: playerView)
         playerView.updateSubtitle(at: time)
+        if isSlowTickDue(on: playerView) {
+            slowTick(on: playerView, at: time)
+        }
+        updateLiveChat(on: playerView, at: time)
+    }
+
+    /// Once a second, and at once for another video, a rebuilt player
+    /// (whose volume starts at full again) and into or out of fullscreen
+    /// (whose title and arrow must not come late).
+    private func isSlowTickDue(on playerView: VideoPlayerView) -> Bool {
+        let extras = playerView.extras
+        var hasher = Hasher()
+        hasher.combine(initialVideo.id)
+        hasher.combine(playerView.player.map { ObjectIdentifier($0) })
+        hasher.combine(playerView.isFullscreen)
+        let key = hasher.finalize()
+        let now = Date()
+        guard extras.slowTickKey != key || now.timeIntervalSince(extras.lastSlowTick) >= 1 else {
+            return false
+        }
+        extras.slowTickKey = key
+        extras.lastSlowTick = now
+        return true
+    }
+
+    /// Everything here only writes when a value actually changed, and it
+    /// survives every player rebuild without being wired into each.
+    private func slowTick(on playerView: VideoPlayerView, at time: Double) {
         playerView.applyControlScale()
         if playerView.onQualityTapped == nil {
             playerView.onQualityTapped = { [weak self] in
@@ -34,7 +62,6 @@ extension WatchViewController {
         if let player = playerView.player, player.volume != volume {
             player.volume = volume
         }
-        updateLiveChat(on: playerView, at: time)
     }
 
     /// Down to the mini player, as dragging the page down does.

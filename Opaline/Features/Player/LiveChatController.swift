@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 /// Feeds the chat of one video while it is switched on. A stream
 /// that is live is polled at the pace the server asks for; the replay of a
@@ -13,16 +13,19 @@ import Foundation
 /// that position — or, in a very busy chat, just the first fifty or so
 /// messages from the position on. Asking for the same second again gets
 /// an empty page with no way on.
+///
+/// Nothing is asked for while the chat cannot be seen — switched off,
+/// another panel in its place, the app in the background — and a request
+/// that fails is tried again more and more slowly.
 final class LiveChatController {
-    /// Whatever the server says, never poll faster than once a second or
-    /// slower than once every ten.
-    private static let waitRange: ClosedRange<Double> = 1...10
     /// The overlay is looked after this often, not on every 0.1 s tick.
     private static let upkeepInterval: Double = 0.3
     /// Over the picture in fullscreen, and in the panel beside or under
     /// the video otherwise; `loadedPanel` is that panel once built.
     let overlay = LiveChatView(isDocked: false)
     let docked = LiveChatView(isDocked: true)
+    /// The other way to show it in fullscreen: flying across the picture.
+    let danmaku = DanmakuView()
     var loadedPanel: PlayerSheetView?
     /// What the signed-in chat said about writing in it, once asked.
     var sendInfo: LiveChatSendInfo?
@@ -37,10 +40,13 @@ final class LiveChatController {
     /// The stream's channel, as the chat's own lookup found it.
     private(set) var channelId: String?
     var continuation: String?
-    var seen = Set<String>()
+    var seen = LiveChatSeen()
     private var ownShown = Set<String>()
-    private var pollWork: DispatchWorkItem?
-    private var isRunning = false
+    var pollWork: DispatchWorkItem?
+    private(set) var isRunning = false
+    /// On screen, as far as the page knows; and whether the app itself is.
+    var isShown = true
+    var isInBackground = false
     let reader = InnertubeClient.liveChatReader
     /// Replay: read but not yet reached by the player, oldest first.
     var pending: [LiveChatMessage] = []
@@ -55,6 +61,14 @@ final class LiveChatController {
     var retryPosition: Double = 0
     /// Goes up whenever what was asked for no longer matters.
     var generation = 0
+    /// Requests that failed one after the other, and pages in a row that
+    /// brought nothing: both slow the asking down.
+    var failures = 0
+    var quietPages = 0
+    /// When the request that is out was sent; nil while none is.
+    var askedAt: Date?
+    var isRefreshingStart = false
+    private var observers: [NSObjectProtocol] = []
 
     /// The user's choice for this kind of chat, remembered: live chats and
     /// replays each keep their own.
@@ -69,21 +83,40 @@ final class LiveChatController {
         }
     }
 
+    init() {
+        let center = NotificationCenter.default
+        let away = UIApplication.didEnterBackgroundNotification
+        let back = UIApplication.willEnterForegroundNotification
+        observers = [
+            center.addObserver(forName: away, object: nil, queue: .main) { [weak self] _ in
+                self?.setInBackground(true)
+            },
+            center.addObserver(forName: back, object: nil, queue: .main) { [weak self] _ in
+                self?.setInBackground(false)
+            }
+        ]
+    }
+
     /// Looks the chat up; `found` runs on the main queue.
     func prepare(videoId: String, found: @escaping (Bool) -> Void) {
         reset()
         self.videoId = videoId
-        reader.fetchLiveChatStart(videoId: videoId) { [weak self] start in
-            guard let self, self.videoId == videoId else {
-                return
-            }
-            self.startToken = start?.continuation
-            self.channelId = start?.channelId
-            self.continuation = start?.continuation
-            self.isReplay = start?.isReplay == true
-            self.hasChat = start != nil
-            found(start != nil)
-        }
+        lookUp(videoId: videoId, attempt: 0, found: found)
+    }
+
+    /// What the lookup found; nil for a video without a chat.
+    func adopt(_ start: LiveChatStart?) {
+        startToken = start?.continuation
+        channelId = start?.channelId ?? channelId
+        continuation = start?.continuation
+        isReplay = start?.isReplay == true
+        hasChat = start != nil
+    }
+
+    /// The same chat, named anew after its continuation stopped working.
+    func adopt(token: String) {
+        startToken = token
+        continuation = token
     }
 
     func start() {
@@ -91,6 +124,7 @@ final class LiveChatController {
             return
         }
         isRunning = true
+        isShown = true
         if isReplay {
             // The next tick reads from wherever the player is.
             lastPosition = -1
@@ -101,10 +135,7 @@ final class LiveChatController {
 
     func stop() {
         isRunning = false
-        generation += 1
-        isFetching = false
-        pollWork?.cancel()
-        pollWork = nil
+        cancelRequests()
     }
 
     /// Another video: nothing of the old chat may survive.
@@ -116,10 +147,12 @@ final class LiveChatController {
         startToken = nil
         channelId = nil
         continuation = nil
-        seen = []
+        seen.removeAll()
         pending = []
         sendInfo = nil
         isAskingSendInfo = false
+        isRefreshingStart = false
+        (failures, quietPages) = (0, 0)
         ownShown = []
         clearViews()
     }
@@ -133,9 +166,14 @@ final class LiveChatController {
             overlay.update(message)
             docked.update(message)
         }
-        let fresh = unseen(messages)
+        present(unseen(messages))
+    }
+
+    /// In the list that is in use, and flying by when that is the mode.
+    func present(_ fresh: [LiveChatMessage]) {
         overlay.append(fresh)
         docked.append(fresh)
+        danmaku.add(fresh)
     }
 
     /// The account's own message, as the answer to sending it gave it.
@@ -152,6 +190,7 @@ final class LiveChatController {
     func clearViews() {
         overlay.clear()
         docked.clear()
+        danmaku.clear()
     }
 
     /// True a few times a second: the player's ticks come ten times as
@@ -165,61 +204,42 @@ final class LiveChatController {
         return true
     }
 
-    /// Runs with the player's progress: shows what a replay has reached
-    /// and reads on. Does nothing for a stream that is live.
+    /// Runs with the player's progress, so only while the video plays:
+    /// shows what a replay has reached and reads on, keeps the flying
+    /// messages moving, and sees to it that a live chat is still asked.
     func tick(position: Double) {
-        guard isRunning, isReplay, position.isFinite, position >= 0 else {
+        guard isRunning, isShown, !isInBackground, position.isFinite, position >= 0 else {
             return
         }
         let jumped = lastPosition < 0
             || position < lastPosition - 1.5
             || position > lastPosition + 6
         lastPosition = position
+        guard isReplay else {
+            if jumped {
+                danmaku.clear()
+            }
+            danmaku.pulse()
+            watchPoll()
+            return
+        }
         if jumped {
             restartReplay(clearing: true)
         }
+        danmaku.pulse()
         showDue(at: position)
+        watchReplay()
         guard !isFetching, Date() >= nextFetch else {
             return
         }
         readOn(at: position)
     }
 
-    // MARK: - Live
-
-    private func poll() {
-        guard isRunning, !isReplay, let token = continuation else {
-            return
-        }
-        let videoId = videoId
-        reader.fetchLiveChat(continuation: token, replayOffset: nil) { [weak self] result in
-            guard let self, self.isRunning, self.videoId == videoId else {
-                return
-            }
-            var wait = 5.0
-            if case .success(let page) = result {
-                self.show(page.messages)
-                self.continuation = page.continuation ?? token
-                wait = page.wait
-            }
-            self.schedule(after: wait)
-        }
-    }
-
-    private func schedule(after wait: Double) {
-        let range = Self.waitRange
-        let delay = min(max(wait, range.lowerBound), range.upperBound)
-        let work = DispatchWorkItem { [weak self] in
-            self?.poll()
-        }
-        pollWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
-    }
-
     func unseen(_ messages: [LiveChatMessage]) -> [LiveChatMessage] {
-        if seen.count > 5_000 {
-            seen = []
-        }
-        return messages.filter { seen.insert($0.id).inserted }
+        messages.filter { seen.note($0.id) }
+    }
+
+    deinit {
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
     }
 }

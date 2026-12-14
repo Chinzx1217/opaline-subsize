@@ -59,6 +59,12 @@ struct LiveChatStart {
     var channelId: String?
 }
 
+/// What asking for a video's chat found: `start` is nil when the video has
+/// none, which is an answer and not a failure.
+struct LiveChatLookup {
+    let start: LiveChatStart?
+}
+
 extension InnertubeEndpoint {
     static let liveChat = "/live_chat/get_live_chat"
     static let liveChatReplay = "/live_chat/get_live_chat_replay"
@@ -75,11 +81,12 @@ extension InnertubeClient {
         ]
     }
 
-    /// The first chat continuation from the WEB watch page; nil when the
-    /// video has no chat (never live, chat off, or no replay kept).
+    /// The first chat continuation from the WEB watch page; an answer
+    /// without one when the video has no chat (never live, chat off, or no
+    /// replay kept), and a failure when no answer could be read at all.
     func fetchLiveChatStart(
         videoId: String,
-        completion: @escaping (LiveChatStart?) -> Void
+        completion: @escaping (Result<LiveChatLookup, Error>) -> Void
     ) {
         var body = webContext
         body["videoId"] = videoId
@@ -88,10 +95,10 @@ extension InnertubeClient {
             body: body,
             headers: Self.liveChatHeaders,
             logTag: "liveChatStart(\(videoId))"
-        ) { json -> LiveChatStart? in
-            Self.liveChatStart(in: json)
+        ) { json -> LiveChatLookup? in
+            LiveChatLookup(start: Self.liveChatStart(in: json))
         } completion: { result in
-            DispatchQueue.main.async { completion(try? result.get()) }
+            DispatchQueue.main.async { completion(result) }
         }
     }
 

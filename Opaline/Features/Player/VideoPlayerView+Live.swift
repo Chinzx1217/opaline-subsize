@@ -38,6 +38,10 @@ extension VideoPlayerView {
         button.tintColor = .white
         button.accessibilityLabel = "settings.section.liveChat".localized
         button.addTarget(self, action: #selector(chatTapped), for: .touchUpInside)
+        // Held: the button's tap does not fire, and the player's own long
+        // press never starts on a button.
+        let hold = UILongPressGestureRecognizer(target: self, action: #selector(chatHeld(_:)))
+        button.addGestureRecognizer(hold)
         button.addTapFeedback()
         button.isHidden = true
         addTopRowButton(button)
@@ -133,6 +137,15 @@ extension VideoPlayerView {
     @objc
     private func chatTapped() {
         extras.onChat?()
+        scheduleAutoHide()
+    }
+
+    @objc
+    private func chatHeld(_ gesture: UILongPressGestureRecognizer) {
+        guard gesture.state == .began else {
+            return
+        }
+        extras.onChatHold?()
         scheduleAutoHide()
     }
 }
