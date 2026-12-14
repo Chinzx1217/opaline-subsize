@@ -27,9 +27,6 @@ extension WatchViewController {
         composer.onSend = { [weak self] text, _ in
             self?.sendChatMessage(text)
         }
-        composer.onLockedTap = { [weak self] in
-            self?.offerWebChat()
-        }
         panel.setFooter(composer)
         let hold = UILongPressGestureRecognizer(target: self, action: #selector(chatBoxHeld(_:)))
         composer.addGestureRecognizer(hold)
@@ -61,8 +58,7 @@ extension WatchViewController {
         } else if !OAuthClient.shared.isSignedIn {
             reason = "player.liveChat.signIn".localized
         } else if LiveChatOptions.isSendRefused {
-            // Says so, and offers YouTube's own chat page instead.
-            reason = "player.liveChat.webOffer".localized
+            reason = "player.liveChat.tvCannotSend".localized
         } else {
             reason = liveChat.sendInfo?.restriction
             askChatSendInfo()
@@ -171,28 +167,6 @@ extension WatchViewController {
         }
         LiveChatOptions.isSendRefused = false
         updateChatComposer()
-    }
-
-    /// A tap on the box that the TV sign-in cannot write in: YouTube's own
-    /// chat page, in a sheet of its own and only when asked for. What it
-    /// is gets said first; nothing of it touches the chat shown here.
-    private func offerWebChat() {
-        guard LiveChatOptions.isSendRefused, !liveChat.isReplay,
-              let videoId = liveChat.videoId
-        else {
-            return
-        }
-        let alert = UIAlertController(
-            title: "player.liveChat.web.title".localized,
-            message: "player.liveChat.web.note".localized,
-            preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: "common.cancel".localized, style: .cancel))
-        let open = "player.liveChat.web.open".localized
-        alert.addAction(UIAlertAction(title: open, style: .default) { [weak self] _ in
-            self?.present(WebChatViewController.sheet(videoId: videoId), animated: true)
-        })
-        present(alert, animated: true)
     }
 
     @objc

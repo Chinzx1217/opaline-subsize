@@ -686,9 +686,3 @@
 "player.liveChat.tvCannotSend" = "YouTube のテレビ用ログインではチャットを送信できません";
 "player.liveChat.mode.danmaku" = "弾幕モード";
 "player.liveChat.mode.list" = "リストモード";
-"player.liveChat.webOffer" = "タップしてウェブチャットで送信（テレビ用ログインでは送信不可）";
-"player.liveChat.web.title" = "ウェブチャットで送信";
-"player.liveChat.web.note" = "YouTube 公式のチャットページを開きます。ページ内でご自身で Google にログインし、YouTube の入力欄から送信してください。アプリはそのページの内容を一切読み取りません。ページは重く、この端末では遅くなることがあります。";
-"player.liveChat.web.open" = "開く";
-"player.liveChat.web.chat" = "チャット";
-"player.liveChat.web.crashed" = "メモリ不足のため、ページがシステムによって閉じられました。";
