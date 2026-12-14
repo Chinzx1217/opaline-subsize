@@ -5,6 +5,13 @@ import Foundation
 /// one: that question is a second watch page, larger than the first, and
 /// reading it competes with the video for a small processor.
 enum LiveContentHint {
+    enum Kind {
+        /// The player has not said.
+        case unknown
+        case ordinary
+        case stream
+    }
+
     private static var known: [String: Bool] = [:]
     private static let lock = NSLock()
 
@@ -24,10 +31,13 @@ enum LiveContentHint {
         lock.unlock()
     }
 
-    /// nil while the player has not said.
-    static func isLiveContent(_ videoId: String) -> Bool? {
+    static func kind(of videoId: String) -> Kind {
         lock.lock()
-        defer { lock.unlock() }
-        return known[videoId]
+        let isLive = known[videoId]
+        lock.unlock()
+        guard let isLive else {
+            return .unknown
+        }
+        return isLive ? .stream : .ordinary
     }
 }

@@ -138,10 +138,10 @@ extension LiveChatController {
     /// looked up anew.
     private func failed() -> Double {
         failures += 1
-        if failures % 3 == 0 {
+        if failures.isMultiple(of: 3) {
             continuation = startToken
         }
-        if failures == 6 || failures % 24 == 0 {
+        if failures == 6 || failures.isMultiple(of: 24) {
             refreshStart()
         }
         return Self.retryDelay(after: failures)

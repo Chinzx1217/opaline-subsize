@@ -152,12 +152,12 @@ extension WatchViewController {
         if playerView.isLiveStream {
             return true
         }
-        switch LiveContentHint.isLiveContent(initialVideo.id) {
-        case .some(true):
+        switch LiveContentHint.kind(of: initialVideo.id) {
+        case .stream:
             return time >= Self.replayLookupDelay
-        case .some(false):
+        case .ordinary:
             return false
-        case .none:
+        case .unknown:
             return time >= Self.unknownLookupDelay
         }
     }
