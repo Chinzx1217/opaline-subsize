@@ -3,6 +3,11 @@ import UIKit
 // MARK: - Liking, disliking, replying to and writing comments
 
 extension WatchViewController {
+    /// The box comments are written in, docked under the list.
+    var commentComposer: CommentComposerBar? {
+        commentsPanel.footer as? CommentComposerBar
+    }
+
     private static func pencilIcon() -> UIImage {
         let size = CGSize(width: 22, height: 22)
         let image = UIGraphicsImageRenderer(size: size).image { _ in
@@ -43,11 +48,6 @@ extension WatchViewController {
             path.stroke()
         }
         return image.withRenderingMode(.alwaysTemplate)
-    }
-
-    /// The box comments are written in, docked under the list.
-    var commentComposer: CommentComposerBar? {
-        commentsPanel.footer as? CommentComposerBar
     }
 
     /// Called once from `setupCommentsPanel`: the write and full-screen
