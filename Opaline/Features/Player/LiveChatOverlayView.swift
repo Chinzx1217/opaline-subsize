@@ -35,6 +35,12 @@ final class LiveChatOverlayView: UIView {
     /// leaves at the top.
     override func layoutSubviews() {
         super.layoutSubviews()
+        // The mini player is the same picture made small: no chat on it.
+        let host = superview?.bounds.size ?? .zero
+        let hasRoom = host.width >= 360 && host.height >= 170
+        if (alpha > 0) != hasRoom {
+            alpha = hasRoom ? 1 : 0
+        }
         let hasPanel = look.style.hasPanel
         let margin: CGFloat = hasPanel ? 12 : 2
         let width = bounds.width - margin * 2
