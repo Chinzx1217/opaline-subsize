@@ -12,7 +12,8 @@ extension WatchViewController {
 
     /// A message of the chat panel was pressed and held.
     func chatMessageHeld(_ message: LiveChatMessage) {
-        guard !liveChat.isReplay,
+        // A sign-in YouTube takes no chat writes from cannot delete either.
+        guard !liveChat.isReplay, !LiveChatOptions.isSendRefused,
               OwnItems.isMine(id: message.id, authorChannelId: message.authorChannelId)
         else {
             return

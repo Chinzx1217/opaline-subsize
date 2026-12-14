@@ -28,6 +28,8 @@ extension WatchViewController {
             self?.sendChatMessage(text)
         }
         panel.setFooter(composer)
+        let hold = UILongPressGestureRecognizer(target: self, action: #selector(chatBoxHeld(_:)))
+        composer.addGestureRecognizer(hold)
         liveChat.docked.onHold = { [weak self] message in
             self?.chatMessageHeld(message)
         }
@@ -55,6 +57,8 @@ extension WatchViewController {
             reason = "player.liveChat.replayLocked".localized
         } else if !OAuthClient.shared.isSignedIn {
             reason = "player.liveChat.signIn".localized
+        } else if LiveChatOptions.isSendRefused {
+            reason = "player.liveChat.tvCannotSend".localized
         } else {
             reason = liveChat.sendInfo?.restriction
             askChatSendInfo()
@@ -140,6 +144,29 @@ extension WatchViewController {
     private func failChatMessage(_ failure: SignedFailure) {
         chatComposer?.finishSending(posted: false)
         showWriteFailure("player.liveChat.sendFailed".localized, failure: failure)
+        // Every client answered and refused, the TV one with "precondition
+        // failed": the account's token is taken, writing in a chat is not
+        // for this client, and the others do not take the token. From now
+        // on the box says so.
+        let attempts = failure.attempts
+        let isTVRefusal = attempts.contains {
+            $0.client == .tv && $0.status == 400 && $0.detail.hasPrefix("FAILED_PRECONDITION")
+        }
+        if isTVRefusal, !attempts.contains(where: { $0.status == 0 }) {
+            LiveChatOptions.isSendRefused = true
+            updateChatComposer()
+        }
+    }
+
+    /// The hidden way back: a long press on the locked box forgets the
+    /// refusal, and the next message is tried in full again.
+    @objc
+    private func chatBoxHeld(_ gesture: UILongPressGestureRecognizer) {
+        guard gesture.state == .began, LiveChatOptions.isSendRefused else {
+            return
+        }
+        LiveChatOptions.isSendRefused = false
+        updateChatComposer()
     }
 
     @objc

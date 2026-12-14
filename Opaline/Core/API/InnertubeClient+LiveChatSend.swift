@@ -157,6 +157,12 @@ extension InnertubeClient {
         completion: @escaping (Result<LiveChatSendOutcome, SignedFailure>) -> Void
     ) {
         let steps = Self.liveChatSendSteps(server: serverParams, local: localParams, text: text)
+        var own = "no"
+        if let serverParams {
+            own = serverParams == localParams ? "same as local" : "yes"
+        }
+        let local = localParams == nil ? "no" : "yes"
+        AppLog.innertube("liveChatSend: chat's own params=\(own) local params=\(local)")
         guard !steps.isEmpty else {
             completion(.failure(SignedFailure(reason: "no channel id to address the chat with")))
             return

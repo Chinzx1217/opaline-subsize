@@ -83,6 +83,14 @@ enum LiveChatOptions {
         set { UserDefaults.standard.set(newValue, forKey: replayOnKey) }
     }
 
+    /// YouTube refused a chat message from this sign-in in the way that
+    /// says the sign-in itself cannot write in a chat; the box then says
+    /// so instead of failing again. A long press on the box asks anew.
+    static var isSendRefused: Bool {
+        get { UserDefaults.standard.bool(forKey: "liveChat_sendRefused") }
+        set { UserDefaults.standard.set(newValue, forKey: "liveChat_sendRefused") }
+    }
+
     static var isLeft: Bool {
         UserDefaults.standard.bool(forKey: leftKey)
     }

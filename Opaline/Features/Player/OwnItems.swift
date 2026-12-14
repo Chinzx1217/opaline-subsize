@@ -46,5 +46,6 @@ enum OwnItems {
     static func forget() {
         UserDefaults.standard.removeObject(forKey: channelKey)
         UserDefaults.standard.removeObject(forKey: idsKey)
+        LiveChatOptions.isSendRefused = false
     }
 }

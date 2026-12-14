@@ -683,3 +683,4 @@
 "player.delete.confirmComment" = "刪除這則留言？";
 "player.delete.failed" = "刪除失敗";
 "player.delete.done" = "已刪除";
+"player.liveChat.tvCannotSend" = "YouTube 的電視登入方式無法傳送聊天訊息";

@@ -683,3 +683,4 @@
 "player.delete.confirmComment" = "このコメントを削除しますか？";
 "player.delete.failed" = "削除できませんでした";
 "player.delete.done" = "削除しました";
+"player.liveChat.tvCannotSend" = "YouTube のテレビ用ログインではチャットを送信できません";
