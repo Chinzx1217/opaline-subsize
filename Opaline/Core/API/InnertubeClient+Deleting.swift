@@ -23,7 +23,9 @@ extension InnertubeEndpoint {
 }
 
 extension InnertubeClient {
-    private static let deleteIcon = "DELETE"
+    /// The names a delete item goes by: the TV comment renderer says
+    /// TRASH (seen on the device), the web menus DELETE.
+    private static let deleteIcons = ["DELETE", "TRASH", "REMOVE"]
     private static let menuClients: [SignedClient] = [.web, .android, .tv]
 
     /// The first menu item (any dictionary with an `icon`) of this icon
@@ -65,9 +67,21 @@ extension InnertubeClient {
         return []
     }
 
-    /// The comment's own delete action, when its renderer offers one.
+    /// The delete item of a menu, whichever of its names it goes by.
+    static func deleteItem(in value: Any?) -> [String: Any]? {
+        for icon in deleteIcons {
+            if let item = menuItem(icon: icon, in: value) {
+                return item
+            }
+        }
+        return nil
+    }
+
+    /// The comment's own delete action, when its renderer offers one. It
+    /// is looked for anywhere below the item: behind a confirm dialog it
+    /// sits on the dialog's confirm button.
     static func deleteAction(in renderer: [String: Any]) -> String? {
-        actionToken(in: menuItem(icon: deleteIcon, in: renderer))
+        actionToken(in: deleteItem(in: renderer))
     }
 
     /// A 2xx can still be a no: the words YouTube put in it, or nil when
@@ -100,7 +114,7 @@ extension InnertubeClient {
                 completion(.failure(result.failure ?? SignedFailure(reason: "cancelled")))
                 return
             }
-            let item = Self.menuItem(icon: Self.deleteIcon, in: json)
+            let item = Self.deleteItem(in: json)
             let endpoint = Self.deepValue("moderateLiveChatEndpoint", in: item)
             guard let params = Self.deepString("params", in: endpoint) else {
                 let icons = Self.iconTypes(in: json).joined(separator: ",")
