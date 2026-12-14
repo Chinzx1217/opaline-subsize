@@ -34,6 +34,7 @@ extension WatchViewController {
         if let player = playerView.player, player.volume != volume {
             player.volume = volume
         }
+        updateLiveChat(on: playerView, at: time)
     }
 
     /// Down to the mini player, as dragging the page down does.

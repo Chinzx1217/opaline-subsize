@@ -16,31 +16,20 @@ extension VideoPlayerView {
             for: .normal
         )
         audioOnlyButton.accessibilityLabel = "player.quality.audioOnly".localized
-        audioOnlyButton.translatesAutoresizingMaskIntoConstraints = false
         audioOnlyButton.addTarget(
             self,
             action: #selector(audioOnlyTapped),
             for: .touchUpInside
         )
         setAudioOnly(active: false, available: false)
-        controlsView.addSubview(audioOnlyButton)
-        NSLayoutConstraint.activate([
-            audioOnlyButton.centerYAnchor.constraint(
-                equalTo: settingsButton.centerYAnchor
-            ),
-            audioOnlyButton.trailingAnchor.constraint(
-                equalTo: speedButton.leadingAnchor, constant: -4
-            ),
-            audioOnlyButton.widthAnchor.constraint(equalToConstant: 36),
-            audioOnlyButton.heightAnchor.constraint(equalToConstant: 36)
-        ])
+        addTopRowButton(audioOnlyButton)
     }
 
     /// Unavailable hides the button outright rather than greying it: a control
     /// that can never do anything for this video is noise, and the dimmed look
     /// is what "off" already means here.
     func setAudioOnly(active: Bool, available: Bool) {
-        audioOnlyButton.isHidden = !available
+        setTopRowButton(audioOnlyButton, hidden: !available)
         audioOnlyButton.tintColor = active ? ThemeManager.shared.accent : .white
         audioPlaceholderView.isHidden = !active
     }

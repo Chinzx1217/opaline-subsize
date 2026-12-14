@@ -18,6 +18,7 @@ final class SettingsViewController: UIViewController {
         case channelSpeed, limit30fps, holdSpeed, dragSeek, volumeBalance, rememberSpeed
         case showShorts, shortsPlayer, shortsGrouping, shortsQuality, controlScale
         case commentsLeft, chaptersLeft, liveChatLeft, liveChatOpacity
+        case liveChatStyle, liveChatSize, liveChatWidth
         case autoZoomToFill
         case autoplayEnabled, autoplayMixEnabled
         case autoDubEnabled, autoDubLanguage, autoDubIgnoreAI
@@ -250,7 +251,7 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
              .commentsLeft, .chaptersLeft, .liveChatLeft:
             return makePlayerOptionCell(row)
         case .translateLanguage, .holdSpeed, .miniPlayerStyle, .shortsQuality, .controlScale,
-             .liveChatOpacity:
+             .liveChatOpacity, .liveChatStyle, .liveChatSize, .liveChatWidth:
             return makeOptionValueCell(row)
         case .backgroundPlayback:
             let bgOn = BackgroundPlaybackService.isEnabled

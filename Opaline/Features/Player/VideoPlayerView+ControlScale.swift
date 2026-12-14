@@ -28,7 +28,7 @@ extension VideoPlayerView {
         [
             settingsButton, pipButton, ccButton, speedButton, audioOnlyButton, loopButton,
             rewindButton, playPauseButton, forwardButton, fullscreenButton,
-            extras.minimizeButton, extras.commentsButton
+            extras.minimizeButton, extras.commentsButton, extras.chatButton
         ]
     }
 
@@ -74,6 +74,8 @@ extension VideoPlayerView {
         guard type(of: constraint) == NSLayoutConstraint.self,
               constraint.firstItem === button,
               constraint.secondItem == nil,
+              // Not the one a stack view adds to squeeze a hidden button.
+              constraint.identifier == nil,
               constraint.relation == .equal
         else {
             return false

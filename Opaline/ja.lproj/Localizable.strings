@@ -662,3 +662,12 @@
 "settings.row.liveChatOpacity" = "ライブチャットの背景";
 "settings.liveChat.transparent" = "透明";
 "settings.liveChat.opaque" = "不透明";
+"settings.section.liveChat" = "ライブチャット";
+"settings.footer.liveChat" = "ライブ配信と、配信終了後のチャットのリプレイに使われます。プレーヤーのチャットボタンでそれぞれオン/オフできます。変更は再生中の動画にすぐ反映されます。";
+"settings.row.liveChatStyle" = "チャットのスタイル";
+"settings.row.liveChatSize" = "チャットの文字サイズ";
+"settings.row.liveChatWidth" = "チャットの幅";
+"settings.liveChat.style.youtube" = "YouTube";
+"settings.liveChat.style.compact" = "コンパクト";
+"settings.liveChat.style.bubbles" = "吹き出し";
+"settings.liveChat.style.textOnly" = "テキストのみ";

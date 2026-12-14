@@ -718,3 +718,12 @@
 "settings.row.liveChatOpacity" = "Live chat background";
 "settings.liveChat.transparent" = "Transparent";
 "settings.liveChat.opaque" = "Opaque";
+"settings.section.liveChat" = "Live chat";
+"settings.footer.liveChat" = "For live streams and for the chat replay of finished ones; the chat button on the player turns each on or off. Changes show on the open video at once.";
+"settings.row.liveChatStyle" = "Chat style";
+"settings.row.liveChatSize" = "Chat text size";
+"settings.row.liveChatWidth" = "Chat width";
+"settings.liveChat.style.youtube" = "YouTube";
+"settings.liveChat.style.compact" = "Compact";
+"settings.liveChat.style.bubbles" = "Bubbles";
+"settings.liveChat.style.textOnly" = "Text only";

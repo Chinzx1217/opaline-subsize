@@ -198,19 +198,18 @@ extension VideoPlayerView {
             PlayerIcons.settings(),
             for: .normal
         )
-        settingsButton.translatesAutoresizingMaskIntoConstraints = false
         settingsButton.addTarget(
             self,
             action: #selector(settingsTapped),
             for: .touchUpInside
         )
-        controlsView.addSubview(settingsButton)
+        // Added from the edge inwards; the row keeps them closed up.
+        addTopRowButton(settingsButton)
         configurePipButton()
         configureCCButton()
         configureSpeedButton()
         configureAudioOnlyButton()
         configureLoopButton()
-        activateTopBarConstraints()
     }
 
     private func configurePipButton() {
@@ -219,7 +218,6 @@ extension VideoPlayerView {
             for: .normal
         )
         pipButton.tintColor = .white
-        pipButton.translatesAutoresizingMaskIntoConstraints = false
         pipButton.addTarget(
             self,
             action: #selector(pipTapped),
@@ -229,19 +227,18 @@ extension VideoPlayerView {
             pipButton,
             available: isPiPAvailable
         )
-        controlsView.addSubview(pipButton)
+        addTopRowButton(pipButton)
     }
 
     private func configureCCButton() {
         styleCCButton()
-        ccButton.translatesAutoresizingMaskIntoConstraints = false
         setControlAvailability(ccButton, available: false)
         ccButton.addTarget(
             self,
             action: #selector(ccTapped),
             for: .touchUpInside
         )
-        controlsView.addSubview(ccButton)
+        addTopRowButton(ccButton)
         setupSubtitleLabel()
     }
 
@@ -252,13 +249,12 @@ extension VideoPlayerView {
             weight: .bold
         )
         speedButton.setTitleColor(.white, for: .normal)
-        speedButton.translatesAutoresizingMaskIntoConstraints = false
         speedButton.addTarget(
             self,
             action: #selector(speedTapped),
             for: .touchUpInside
         )
-        controlsView.addSubview(speedButton)
+        addTopRowButton(speedButton)
         setupSpeedOverlay()
         updateSpeedButtonTitle()
     }
@@ -348,70 +344,6 @@ extension VideoPlayerView {
             ),
             subtitleLabel.bottomAnchor.constraint(
                 equalTo: bottomAnchor, constant: -56
-            )
-        ])
-    }
-
-    private func activateTopBarConstraints() {
-        activateSettingsConstraints()
-        activatePipConstraints()
-        activateCCConstraints()
-        activateSpeedConstraints()
-    }
-
-    private func activateSettingsConstraints() {
-        let safeArea = controlsView.safeAreaLayoutGuide
-        NSLayoutConstraint.activate([
-            settingsButton.topAnchor.constraint(
-                equalTo: safeArea.topAnchor, constant: 20
-            ),
-            settingsButton.trailingAnchor.constraint(
-                equalTo: safeArea.trailingAnchor, constant: -28
-            ),
-            settingsButton.widthAnchor.constraint(equalToConstant: 36),
-            settingsButton.heightAnchor.constraint(equalToConstant: 36)
-        ])
-    }
-
-    private func activatePipConstraints() {
-        NSLayoutConstraint.activate([
-            pipButton.centerYAnchor.constraint(
-                equalTo: settingsButton.centerYAnchor
-            ),
-            pipButton.trailingAnchor.constraint(
-                equalTo: settingsButton.leadingAnchor, constant: -4
-            ),
-            pipButton.widthAnchor.constraint(equalToConstant: 36),
-            pipButton.heightAnchor.constraint(equalToConstant: 36)
-        ])
-    }
-
-    private func activateCCConstraints() {
-        NSLayoutConstraint.activate([
-            ccButton.centerYAnchor.constraint(
-                equalTo: settingsButton.centerYAnchor
-            ),
-            ccButton.trailingAnchor.constraint(
-                equalTo: pipButton.leadingAnchor, constant: -4
-            ),
-            ccButton.widthAnchor.constraint(equalToConstant: 36),
-            ccButton.heightAnchor.constraint(equalToConstant: 36)
-        ])
-    }
-
-    private func activateSpeedConstraints() {
-        NSLayoutConstraint.activate([
-            speedButton.centerYAnchor.constraint(
-                equalTo: settingsButton.centerYAnchor
-            ),
-            speedButton.trailingAnchor.constraint(
-                equalTo: ccButton.leadingAnchor, constant: -4
-            ),
-            speedButton.widthAnchor.constraint(
-                equalToConstant: 36
-            ),
-            speedButton.heightAnchor.constraint(
-                equalToConstant: 36
             )
         ])
     }

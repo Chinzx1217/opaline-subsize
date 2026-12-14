@@ -15,7 +15,7 @@ extension WatchViewController {
         return first?.comment
     }
     func resetComments() {
-        resetLiveChatIfStale()
+        resetCommentExtras()
         commentThreads = []
         commentSortOptions = []
         commentsPanel.setSortOptions([])

@@ -193,6 +193,7 @@ final class FullscreenSidePanel: UIView {
 
     @objc
     func close() {
+        endEditing(true)
         UIView.animate(
             withDuration: 0.22,
             delay: 0,

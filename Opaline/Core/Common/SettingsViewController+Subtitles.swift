@@ -43,8 +43,7 @@ extension SettingsViewController {
             .holdSpeed: pickHoldSpeed,
             .miniPlayerStyle: pickMiniPlayerStyle,
             .shortsQuality: pickShortsQuality,
-            .controlScale: pickControlScale,
-            .liveChatOpacity: pickLiveChatOpacity
+            .controlScale: pickControlScale
         ]
     }
 
@@ -100,7 +99,7 @@ extension SettingsViewController {
     }
 
     func handleSubtitleSelection(_ row: Row) -> Bool {
-        guard let pick = optionPickers[row] else {
+        guard let pick = optionPickers[row] ?? liveChatPickers[row] else {
             return false
         }
         pick()
@@ -141,11 +140,8 @@ extension SettingsViewController {
             return ("settings.row.shortsQuality", value)
         case .controlScale:
             return ("settings.row.controlScale", ControlScale.title(ControlScale.current))
-        case .liveChatOpacity:
-            let value = LiveChatOptions.opacityTitle(LiveChatOptions.opacity)
-            return ("settings.row.liveChatOpacity", value)
         default:
-            return nil
+            return liveChatRowInfo(row)
         }
     }
 
@@ -185,17 +181,6 @@ extension SettingsViewController {
             titles: choices.map { ControlScale.title($0) }
         ) { index in
             ControlScale.current = choices[index]
-        }
-    }
-
-    /// The open player picks it up on its next tick.
-    private func pickLiveChatOpacity() {
-        let choices = LiveChatOptions.opacityChoices
-        showSubtitleChoices(
-            "settings.row.liveChatOpacity",
-            titles: choices.map { LiveChatOptions.opacityTitle($0) }
-        ) { index in
-            LiveChatOptions.opacity = choices[index]
         }
     }
 
@@ -257,7 +242,7 @@ extension SettingsViewController {
         }
     }
 
-    private func showSubtitleChoices(
+    func showSubtitleChoices(
         _ titleKey: String,
         titles: [String],
         apply: @escaping (Int) -> Void

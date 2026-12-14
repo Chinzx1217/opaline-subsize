@@ -662,3 +662,12 @@
 "settings.row.liveChatOpacity" = "直播聊天背景";
 "settings.liveChat.transparent" = "透明";
 "settings.liveChat.opaque" = "不透明";
+"settings.section.liveChat" = "直播聊天";
+"settings.footer.liveChat" = "用于直播和直播回放的聊天重播；播放器上的聊天按钮可分别开关。更改会立即显示在正在播放的视频上。";
+"settings.row.liveChatStyle" = "聊天样式";
+"settings.row.liveChatSize" = "聊天文字大小";
+"settings.row.liveChatWidth" = "聊天宽度";
+"settings.liveChat.style.youtube" = "YouTube";
+"settings.liveChat.style.compact" = "紧凑";
+"settings.liveChat.style.bubbles" = "气泡";
+"settings.liveChat.style.textOnly" = "纯文字";

@@ -30,56 +30,28 @@ extension VideoPlayerView {
         liveWindow != nil
     }
 
-    private static func chatIcon(isOn: Bool) -> UIImage {
-        let size = CGSize(width: 26, height: 26)
-        let image = UIGraphicsImageRenderer(size: size).image { _ in
-            UIColor.white.setStroke()
-            UIColor.white.setFill()
-            let bubble = UIBezierPath(
-                roundedRect: CGRect(x: 3, y: 4, width: 20, height: 15),
-                cornerRadius: 3
-            )
-            bubble.lineWidth = 2
-            if isOn {
-                bubble.fill()
-            }
-            bubble.stroke()
-            let lines = UIBezierPath()
-            for row in [9.0, 13.5] {
-                lines.move(to: CGPoint(x: 7, y: row))
-                lines.addLine(to: CGPoint(x: row < 10 ? 19 : 15, y: row))
-            }
-            lines.lineWidth = 1.8
-            lines.lineCapStyle = .round
-            if isOn {
-                UIColor.black.setStroke()
-            }
-            lines.stroke()
-        }
-        return image.withRenderingMode(.alwaysOriginal)
-    }
-
+    /// One more button of the top row, built like its neighbours; like the
+    /// loop and audio-only buttons it is tinted while it is on.
     func setupChatButton() {
         let button = extras.chatButton
-        button.setImage(Self.chatIcon(isOn: false), for: .normal)
+        button.setImage(Self.chatIcon(), for: .normal)
+        button.tintColor = .white
+        button.accessibilityLabel = "settings.section.liveChat".localized
         button.addTarget(self, action: #selector(chatTapped), for: .touchUpInside)
         button.addTapFeedback()
         button.isHidden = true
-        button.translatesAutoresizingMaskIntoConstraints = false
-        controlsView.addSubview(button)
-        let comments = extras.commentsButton
-        NSLayoutConstraint.activate([
-            button.centerYAnchor.constraint(equalTo: settingsButton.centerYAnchor),
-            button.trailingAnchor.constraint(equalTo: comments.leadingAnchor, constant: -4),
-            button.widthAnchor.constraint(equalToConstant: 36),
-            button.heightAnchor.constraint(equalToConstant: 36)
-        ])
+        addTopRowButton(button)
     }
 
-    /// Shown only while a live stream with a chat is playing.
+    /// Shown only for a video with a chat: a live stream, or the replay
+    /// of one. Cheap to call on every tick.
     func setChatButton(visible: Bool, isOn: Bool) {
-        extras.chatButton.isHidden = !visible
-        extras.chatButton.setImage(Self.chatIcon(isOn: isOn), for: .normal)
+        let button = extras.chatButton
+        setTopRowButton(button, hidden: !visible)
+        let tint = isOn ? ThemeManager.shared.accent : UIColor.white
+        if button.tintColor != tint {
+            button.tintColor = tint
+        }
     }
 
     /// Runs on the progress ticks of an item without a duration.

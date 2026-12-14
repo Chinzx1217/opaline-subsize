@@ -6,13 +6,39 @@ import Foundation
 // watch page's `liveChatRenderer` names the first continuation, and
 // `live_chat/get_live_chat` answers with the newest messages plus the next
 // continuation and how long to wait before asking again.
+//
+// A finished stream keeps its chat as a replay. The same renderer then says
+// `isReplay`, and `live_chat/get_live_chat_replay` answers with the messages
+// around a position in the video, each stamped with its own.
 
 struct LiveChatMessage {
+    /// What the author is to the channel; the highest one counts.
+    enum Role: Int {
+        case viewer = 0
+        case member = 1
+        case moderator = 2
+        case owner = 3
+    }
+
     let id: String
     let author: String
     let text: String
     /// "$5.00" on a Super Chat; nil on a plain message.
     let amount: String?
+    var avatarURL: URL?
+    var role = Role.viewer
+    var isVerified = false
+    /// The colours of a Super Chat or membership card, as YouTube sends
+    /// them (0xAARRGGBB); nil on a plain message.
+    var headerColor: Int?
+    var bodyColor: Int?
+    /// Replay only: where in the video the message was written, in seconds.
+    var offset: Double?
+
+    /// Drawn as a coloured card instead of a line of text.
+    var isCard: Bool {
+        amount != nil || bodyColor != nil
+    }
 }
 
 struct LiveChatPage {
@@ -22,18 +48,33 @@ struct LiveChatPage {
     let wait: Double
 }
 
+/// Where a video's chat starts, and which of the two kinds it is.
+struct LiveChatStart {
+    let continuation: String
+    let isReplay: Bool
+}
+
 extension InnertubeEndpoint {
     static let liveChat = "/live_chat/get_live_chat"
+    static let liveChatReplay = "/live_chat/get_live_chat_replay"
 }
 
 extension InnertubeClient {
     static let liveChatReader = InnertubeClient()
 
+    private static var liveChatHeaders: [String: String] {
+        [
+            HTTPHeader.contentType: HTTPHeaderValue.contentTypeJSON,
+            HTTPHeader.xYoutubeClientName: InnertubeContexts.webClientHeaderName,
+            HTTPHeader.xYoutubeClientVersion: InnertubeContexts.webClientVersion
+        ]
+    }
+
     /// The first chat continuation from the WEB watch page; nil when the
-    /// video has no chat (not live, chat off, or a replay).
+    /// video has no chat (never live, chat off, or no replay kept).
     func fetchLiveChatStart(
         videoId: String,
-        completion: @escaping (String?) -> Void
+        completion: @escaping (LiveChatStart?) -> Void
     ) {
         var body = webContext
         body["videoId"] = videoId
@@ -42,126 +83,37 @@ extension InnertubeClient {
             body: body,
             headers: Self.liveChatHeaders,
             logTag: "liveChatStart(\(videoId))"
-        ) { json -> String? in
+        ) { json -> LiveChatStart? in
             Self.liveChatStart(in: json)
         } completion: { result in
             DispatchQueue.main.async { completion(try? result.get()) }
         }
     }
 
+    /// `replayOffset`: seconds into a finished stream, for its chat replay;
+    /// nil reads the chat of a stream that is live now.
     func fetchLiveChat(
         continuation: String,
+        replayOffset: Double?,
         completion: @escaping (Result<LiveChatPage, Error>) -> Void
     ) {
         var body = webContext
         body[JSONKey.continuation] = continuation
+        var endpoint = InnertubeEndpoint.liveChat
+        if let replayOffset {
+            endpoint = InnertubeEndpoint.liveChatReplay
+            let offsetMs = Int(max(0, replayOffset) * 1_000)
+            body["currentPlayerState"] = ["playerOffsetMs": String(offsetMs)]
+        }
         execute(
-            urlString: "\(baseURL)\(InnertubeEndpoint.liveChat)",
+            urlString: "\(baseURL)\(endpoint)",
             body: body,
             headers: Self.liveChatHeaders,
-            logTag: "liveChat"
+            logTag: replayOffset == nil ? "liveChat" : "liveChatReplay"
         ) { json -> LiveChatPage? in
             Self.parseLiveChat(json)
         } completion: { result in
             DispatchQueue.main.async { completion(result) }
         }
-    }
-}
-
-private extension InnertubeClient {
-    static var liveChatHeaders: [String: String] {
-        [
-            HTTPHeader.contentType: HTTPHeaderValue.contentTypeJSON,
-            HTTPHeader.xYoutubeClientName: InnertubeContexts.webClientHeaderName,
-            HTTPHeader.xYoutubeClientVersion: InnertubeContexts.webClientVersion
-        ]
-    }
-
-    static func liveChatStart(in json: [String: Any]) -> String? {
-        guard let renderer = firstDict("liveChatRenderer", in: json, depth: 0),
-              renderer["isReplay"] as? Bool != true,
-              let entries = renderer["continuations"] as? [[String: Any]]
-        else {
-            return nil
-        }
-        return entries.lazy.compactMap(continuationString).first
-    }
-
-    static func parseLiveChat(_ json: [String: Any]) -> LiveChatPage? {
-        let contents = json["continuationContents"] as? [String: Any]
-        guard let chat = contents?["liveChatContinuation"] as? [String: Any] else {
-            return nil
-        }
-        let actions = chat["actions"] as? [[String: Any]] ?? []
-        let entries = chat["continuations"] as? [[String: Any]] ?? []
-        let timing = entries.first?.values.first as? [String: Any]
-        let waitMs = (timing?["timeoutMs"] as? Int) ?? 5_000
-        return LiveChatPage(
-            messages: actions.compactMap(chatMessage),
-            continuation: entries.lazy.compactMap(continuationString).first,
-            wait: Double(waitMs) / 1_000
-        )
-    }
-
-    /// `{invalidation|timed|reload}ContinuationData.continuation`.
-    static func continuationString(_ entry: [String: Any]) -> String? {
-        entry.values.lazy.compactMap { ($0 as? [String: Any])?["continuation"] as? String }.first
-    }
-
-    static func chatMessage(_ action: [String: Any]) -> LiveChatMessage? {
-        let add = action["addChatItemAction"] as? [String: Any]
-        guard let item = add?["item"] as? [String: Any] else {
-            return nil
-        }
-        let renderer = (item["liveChatTextMessageRenderer"] as? [String: Any])
-            ?? (item["liveChatPaidMessageRenderer"] as? [String: Any])
-        guard let renderer, let id = renderer["id"] as? String else {
-            return nil
-        }
-        let amount = simpleText(from: renderer["purchaseAmountText"])
-        let text = messageText(renderer["message"])
-        guard !text.isEmpty || amount != nil else {
-            return nil
-        }
-        return LiveChatMessage(
-            id: id,
-            author: simpleText(from: renderer["authorName"]) ?? "",
-            text: text,
-            amount: amount
-        )
-    }
-
-    /// Text runs, with each emoji as its character (or its `:name:` when it
-    /// is a channel's own picture emoji).
-    static func messageText(_ value: Any?) -> String {
-        let runs = (value as? [String: Any])?["runs"] as? [[String: Any]] ?? []
-        return runs.map(runText).joined()
-    }
-
-    static func runText(_ run: [String: Any]) -> String {
-        if let text = run["text"] as? String {
-            return text
-        }
-        let emoji = run["emoji"] as? [String: Any]
-        if emoji?["isCustomEmoji"] as? Bool == true {
-            return (emoji?["shortcuts"] as? [String])?.first ?? ""
-        }
-        return emoji?["emojiId"] as? String ?? ""
-    }
-
-    static func firstDict(_ key: String, in value: Any, depth: Int) -> [String: Any]? {
-        guard depth < 30 else {
-            return nil
-        }
-        if let dict = value as? [String: Any] {
-            if let hit = dict[key] as? [String: Any] {
-                return hit
-            }
-            return dict.values.lazy.compactMap { firstDict(key, in: $0, depth: depth + 1) }.first
-        }
-        if let array = value as? [Any] {
-            return array.lazy.compactMap { firstDict(key, in: $0, depth: depth + 1) }.first
-        }
-        return nil
     }
 }

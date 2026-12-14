@@ -78,7 +78,7 @@ extension VideoPlayerView {
             title.centerYAnchor.constraint(equalTo: button.centerYAnchor),
             title.leadingAnchor.constraint(equalTo: button.trailingAnchor, constant: 4),
             title.trailingAnchor.constraint(
-                lessThanOrEqualTo: extras.commentsButton.leadingAnchor, constant: -12
+                lessThanOrEqualTo: extras.topRow.leadingAnchor, constant: -12
             )
         ])
     }

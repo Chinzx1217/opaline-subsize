@@ -16,6 +16,9 @@ final class PlayerSheetView: UIView {
     /// Tapped sort option, by index into whatever `setSortOptions` was last
     /// given.
     var onSelectSort: ((Int) -> Void)?
+    /// Docked under the list, which then ends where it begins (the box
+    /// comments are written in).
+    private(set) var footer: UIView?
 
     private let handle = UIView()
     private let headerStack = UIStackView()
@@ -34,6 +37,7 @@ final class PlayerSheetView: UIView {
     /// full-screen buttons).
     private let titleButtons = UIStackView()
     private var headerTrailing: NSLayoutConstraint?
+    private var listBottom: NSLayoutConstraint?
 
     init(list: UIScrollView) {
         self.list = list
@@ -51,6 +55,7 @@ final class PlayerSheetView: UIView {
         handle.backgroundColor = theme.secondaryText
         titleLabel.textColor = theme.primaryText
         list.backgroundColor = theme.surface
+        (footer as? CommentComposerBar)?.applyTheme(theme)
         for button in buttonStack.arrangedSubviews + titleButtons.arrangedSubviews {
             button.tintColor = theme.primaryText
         }
@@ -65,6 +70,32 @@ final class PlayerSheetView: UIView {
         if titleButtons.superview == nil {
             headerStack.addArrangedSubview(titleButtons)
         }
+    }
+
+    /// Pins a bar to the bottom edge, under the list. It reaches the very
+    /// bottom of the panel and keeps its own contents clear of the home
+    /// indicator and the keyboard.
+    func setFooter(_ view: UIView) {
+        guard footer == nil else {
+            return
+        }
+        footer = view
+        view.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(view)
+        listBottom?.isActive = false
+        // Like the list's own bottom edge: yields while the panel is
+        // animated down to nothing.
+        let bottom = view.bottomAnchor.constraint(equalTo: bottomAnchor)
+        bottom.priority = UILayoutPriority(999)
+        let above = list.bottomAnchor.constraint(equalTo: view.topAnchor)
+        above.priority = UILayoutPriority(999)
+        NSLayoutConstraint.activate([
+            view.leadingAnchor.constraint(equalTo: leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: trailingAnchor),
+            bottom,
+            above
+        ])
+        listBottom = above
     }
 
     /// Room on the right of the header for a close arrow laid over it.
@@ -189,5 +220,6 @@ final class PlayerSheetView: UIView {
         let tableBottom = list.bottomAnchor.constraint(equalTo: bottomAnchor)
         tableBottom.priority = UILayoutPriority(999)
         tableBottom.isActive = true
+        listBottom = tableBottom
     }
 }

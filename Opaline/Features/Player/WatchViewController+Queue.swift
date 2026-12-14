@@ -53,7 +53,9 @@ extension WatchViewController {
         let hasQueue = !queue.videos.isEmpty
         // Repeat belongs to the queue, and the panel owns it there — two
         // repeat controls with different meanings is one too many.
-        videoPlayerView?.loopButton.isHidden = hasQueue
+        if let playerView = videoPlayerView {
+            playerView.setTopRowButton(playerView.loopButton, hidden: hasQueue)
+        }
         queueBar.isHidden = !hasQueue
             || isPlayerFullscreen
             || presentedSheet != nil

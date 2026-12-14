@@ -45,9 +45,14 @@ extension WatchViewController {
         return image.withRenderingMode(.alwaysTemplate)
     }
 
+    /// The box comments are written in, docked under the list.
+    var commentComposer: CommentComposerBar? {
+        commentsPanel.footer as? CommentComposerBar
+    }
+
     /// Called once from `setupCommentsPanel`: the write and full-screen
     /// buttons on the title line, a tap on the header for full screen, and
-    /// the "Add a comment" bar over the list.
+    /// the comment box under the list.
     func setupCommentActions() {
         let write = UIButton(type: .system)
         write.setImage(Self.pencilIcon(), for: .normal)
@@ -64,9 +69,21 @@ extension WatchViewController {
         let tap = UITapGestureRecognizer(target: self, action: #selector(toggleCommentsFull))
         commentsPanel.titleLabel.isUserInteractionEnabled = true
         commentsPanel.titleLabel.addGestureRecognizer(tap)
-        commentsTableView.tableHeaderView = AddCommentBar { [weak self] in
-            self?.writeCommentTapped()
+        let composer = CommentComposerBar()
+        composer.canBegin = { [weak self] in
+            self?.canWriteComment() ?? false
         }
+        composer.onSend = { [weak self] text, comment in
+            self?.send(text, replyingTo: comment)
+        }
+        commentsPanel.setFooter(composer)
+        commentsTableView.keyboardDismissMode = .onDrag
+    }
+
+    /// Another video: its comments, its chat and anything half-written go.
+    func resetCommentExtras() {
+        resetLiveChatIfStale()
+        commentComposer?.reset()
     }
 
     /// Bigger text and tighter margins while the list fills the screen.
@@ -124,17 +141,23 @@ extension WatchViewController {
         case .dislike:
             vote(on: comment, target: .dislike)
         case .reply:
-            composeComment(replyingTo: comment)
+            commentComposer?.beginReply(to: comment)
         }
     }
 
+    /// The pencil on the title line: the keyboard comes up on the box.
     @objc
     func writeCommentTapped() {
+        commentComposer?.beginComment()
+    }
+
+    /// Asked by the box before its keyboard shows.
+    private func canWriteComment() -> Bool {
         guard OAuthClient.shared.isSignedIn else {
             showCommentToast("player.comments.signIn".localized, isError: true)
-            return
+            return false
         }
-        composeComment(replyingTo: nil)
+        return true
     }
 }
 
@@ -169,42 +192,15 @@ private extension WatchViewController {
         commentsTableView.reloadRows(at: rows, with: .none)
     }
 
-    func composeComment(replyingTo comment: Comment?) {
-        let title = comment.map {
-            "player.comments.replyTo".localized(with: $0.authorName)
-        } ?? "player.comments.add".localized
-        let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
-        alert.addTextField { field in
-            field.placeholder = "player.comments.placeholder".localized
-            field.autocapitalizationType = .sentences
-            // A reply to a reply names who it answers, as YouTube does.
-            if let comment, comment.id.contains(".") {
-                let name = comment.authorName
-                field.text = (name.hasPrefix("@") ? name : "@" + name) + " "
-            }
-        }
-        alert.addAction(UIAlertAction(title: "common.cancel".localized, style: .cancel))
-        let sendTitle = "player.comments.send".localized
-        let send = UIAlertAction(title: sendTitle, style: .default) { [weak self, weak alert] _ in
-            let raw = alert?.textFields?.first?.text ?? ""
-            let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !text.isEmpty else {
-                return
-            }
-            self?.send(text, replyingTo: comment)
-        }
-        alert.addAction(send)
-        alert.preferredAction = send
-        present(alert, animated: true)
-    }
-
     func send(_ text: String, replyingTo comment: Comment?) {
         let writer = InnertubeClient.commentWriter
         let done: (Result<Void, Error>) -> Void = { [weak self] result in
             guard case .success = result else {
+                self?.commentComposer?.finishSending(posted: false)
                 self?.showCommentToast("player.comments.postFailed".localized, isError: true)
                 return
             }
+            self?.commentComposer?.finishSending(posted: true)
             self?.insertPostedComment(text, replyingTo: comment)
             let key = comment == nil ? "player.comments.posted" : "player.comments.replied"
             self?.showCommentToast(key.localized, isError: false)
@@ -260,39 +256,5 @@ private extension WatchViewController {
     func showCommentToast(_ text: String, isError: Bool) {
         let host: UIView = openSidePanel ?? view
         ToastView.show(text, in: host, isError: isError)
-    }
-}
-
-/// "Add a comment…" over the list: the same thing as the pencil button,
-/// where people look for it.
-private final class AddCommentBar: UIView {
-    private let field = UIButton(type: .custom)
-    private let onTap: () -> Void
-
-    init(onTap: @escaping () -> Void) {
-        self.onTap = onTap
-        super.init(frame: CGRect(x: 0, y: 0, width: 320, height: 48))
-        let theme = ThemeManager.shared
-        field.setTitle("player.comments.placeholder".localized, for: .normal)
-        field.setTitleColor(theme.secondaryText, for: .normal)
-        field.titleLabel?.font = UIFont.systemFont(ofSize: 14)
-        field.contentHorizontalAlignment = .left
-        field.contentEdgeInsets = UIEdgeInsets(top: 0, left: 14, bottom: 0, right: 14)
-        field.backgroundColor = theme.primaryText.withAlphaComponent(0.08)
-        field.layer.cornerRadius = 16
-        field.addTarget(self, action: #selector(tapped), for: .touchUpInside)
-        field.frame = CGRect(x: 16, y: 6, width: 288, height: 34)
-        field.autoresizingMask = [.flexibleWidth]
-        addSubview(field)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("Not implemented")
-    }
-
-    @objc
-    private func tapped() {
-        onTap()
     }
 }

@@ -21,8 +21,10 @@ final class PlayerExtrasState {
     let minimizeButton = UIButton(type: .custom)
     let titleLabel = UILabel()
     var onMinimize: (() -> Void)?
-    let commentsButton = UIButton(type: .custom)
+    let commentsButton = UIButton(type: .system)
     var onComments: (() -> Void)?
+    /// The buttons at the top right, closed up around any that is hidden.
+    let topRow = UIStackView()
     let titleButton = UIButton(type: .custom)
     let timeButton = UIButton(type: .custom)
     var onTitle: (() -> Void)?
@@ -38,7 +40,7 @@ final class PlayerExtrasState {
     /// Where the last double tap landed: the seek ripple starts there.
     var tapPoint = CGPoint.zero
     /// Live chat on/off, and the overlay it shows on the picture.
-    let chatButton = UIButton(type: .custom)
+    let chatButton = UIButton(type: .system)
     var onChat: (() -> Void)?
     /// Progress ticks of a live stream, which has no time to report.
     var onLiveTick: (() -> Void)?

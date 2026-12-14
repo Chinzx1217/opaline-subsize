@@ -79,6 +79,7 @@ extension WatchViewController {
             return
         }
         presentedSheet = nil
+        view.endEditing(true)
         updateQueueBar()
         view.setNeedsLayout()
         updateLayoutForSize()
@@ -177,11 +178,10 @@ extension WatchViewController {
         ])
         sheetTopConstraint = top
         view.bringSubviewToFront(content)
-        // The panel reaches the bottom edge: keep the last comment clear of
-        // the home indicator and the queue strip.
-        let bottom = view.safeAreaInsets.bottom + (queueBar.isHidden ? 0 : QueueBarView.height)
-        commentsTableView.contentInset.bottom = bottom
-        commentsTableView.scrollIndicatorInsets.bottom = bottom
+        // The comment box under the list keeps clear of the home indicator
+        // itself, so the list ends where the box begins.
+        commentsTableView.contentInset.bottom = 0
+        commentsTableView.scrollIndicatorInsets.bottom = 0
     }
 
     private func attachLandscapeSheet(_ content: PlayerSheetView) {
@@ -243,6 +243,7 @@ extension WatchViewController {
         }
         switch gesture.state {
         case .began:
+            view.endEditing(true)
             isSheetOffsetPinned = true
         case .changed:
             applySheetDrag(constraint, gesture: gesture)
