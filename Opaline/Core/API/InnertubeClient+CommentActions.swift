@@ -10,6 +10,13 @@ import Foundation
 // read anonymously as WEB and carries no usable tokens, so a vote first
 // asks the TV client for that one comment.
 
+/// What YouTube said of a comment or reply just posted, as far as it did.
+struct PostedComment {
+    var id: String?
+    var authorChannelId: String?
+    var avatarURL: String?
+}
+
 /// Which of a comment's four votes to send.
 enum CommentVote {
     case like, unlike, dislike, undislike
@@ -22,6 +29,12 @@ struct CommentActionTokens {
     var dislike: String?
     var undislike: String?
     var replyParams: String?
+    /// Offered on one's own comment only, if at all.
+    var delete: String?
+    /// Every icon the renderer carried: what it did offer, for the log.
+    var icons: [String] = []
+    /// The comment these belong to: a lookup can come back with another.
+    var commentId: String?
 
     func action(for vote: CommentVote) -> String? {
         switch vote {
@@ -75,17 +88,15 @@ extension InnertubeClient {
     func postComment(
         videoId: String,
         text: String,
-        completion: @escaping (Result<Void, Error>) -> Void
+        completion: @escaping (Result<PostedComment, Error>) -> Void
     ) {
         let fields: [String: Any] = [
             "createCommentParams": Self.createCommentParams(videoId: videoId),
             "commentText": text
         ]
-        sendCommentWrite(
-            path: InnertubeEndpoint.commentCreate,
-            fields: fields,
-            completion: completion
-        )
+        sendCommentWrite(path: InnertubeEndpoint.commentCreate, fields: fields) { result in
+            completion(result.map(Self.postedComment))
+        }
     }
 
     /// Replies always go to the top-level comment: YouTube threads are one
@@ -94,18 +105,16 @@ extension InnertubeClient {
         videoId: String,
         commentId: String,
         text: String,
-        completion: @escaping (Result<Void, Error>) -> Void
+        completion: @escaping (Result<PostedComment, Error>) -> Void
     ) {
         let parentId = commentId.split(separator: ".").first.map(String.init) ?? commentId
         lookUpCommentTokens(videoId: videoId, commentId: parentId) { [weak self] tokens in
             let params = tokens?.replyParams
                 ?? Self.createReplyParams(videoId: videoId, commentId: parentId)
             let fields: [String: Any] = ["createReplyParams": params, "commentText": text]
-            self?.sendCommentWrite(
-                path: InnertubeEndpoint.commentReply,
-                fields: fields,
-                completion: completion
-            )
+            self?.sendCommentWrite(path: InnertubeEndpoint.commentReply, fields: fields) { result in
+                completion(result.map(Self.postedComment))
+            }
         }
     }
 
@@ -122,16 +131,17 @@ extension InnertubeClient {
             }
             self.sendCommentWrite(
                 path: InnertubeEndpoint.commentAction,
-                fields: ["actions": [action]],
-                completion: completion
-            )
+                fields: ["actions": [action]]
+            ) { result in
+                completion(result.map { _ in })
+            }
         }
     }
 }
 
 // MARK: - Token lookup
 
-private extension InnertubeClient {
+extension InnertubeClient {
     /// Asks the TV client for the comment (the comments token with the
     /// comment linked, as `&lc=` does), then for its detail view when the
     /// list row itself carries no buttons. Calls back on the main queue.
@@ -207,7 +217,7 @@ private extension InnertubeClient {
     func sendCommentWrite(
         path: String,
         fields: [String: Any],
-        completion: @escaping (Result<Void, Error>) -> Void
+        completion: @escaping (Result<[String: Any], Error>) -> Void
     ) {
         OAuthClient.shared.validToken { [weak self] result in
             guard let self else {
@@ -224,8 +234,8 @@ private extension InnertubeClient {
                 body: body,
                 headers: self.authHeaders(token: token),
                 logTag: "commentWrite(\(path))"
-            ) { json -> Void? in
-                Self.isRefusal(json) ? nil : ()
+            ) { json -> [String: Any]? in
+                Self.isRefusal(json) ? nil : json
             } completion: { outcome in
                 DispatchQueue.main.async { completion(outcome) }
             }

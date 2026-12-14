@@ -735,3 +735,7 @@
 "player.liveChat.placeholder" = "Chat…";
 "player.liveChat.tooLong" = "Message too long (200 characters at most)";
 "player.liveChat.sendFailed" = "Couldn't send the message";
+"player.delete.confirmChat" = "Delete this message?";
+"player.delete.confirmComment" = "Delete this comment?";
+"player.delete.failed" = "Couldn't delete";
+"player.delete.done" = "Deleted";

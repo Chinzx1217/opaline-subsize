@@ -34,8 +34,11 @@ final class LiveChatController {
     /// The chat of a finished stream, replayed along with the video.
     private(set) var isReplay = false
     private(set) var startToken: String?
+    /// The stream's channel, as the chat's own lookup found it.
+    private(set) var channelId: String?
     var continuation: String?
     var seen = Set<String>()
+    private var ownShown = Set<String>()
     private var pollWork: DispatchWorkItem?
     private var isRunning = false
     let reader = InnertubeClient.liveChatReader
@@ -75,6 +78,7 @@ final class LiveChatController {
                 return
             }
             self.startToken = start?.continuation
+            self.channelId = start?.channelId
             self.continuation = start?.continuation
             self.isReplay = start?.isReplay == true
             self.hasChat = start != nil
@@ -110,20 +114,39 @@ final class LiveChatController {
         hasChat = false
         isReplay = false
         startToken = nil
+        channelId = nil
         continuation = nil
         seen = []
         pending = []
         sendInfo = nil
         isAskingSendInfo = false
+        ownShown = []
         clearViews()
     }
 
     /// New messages, less the ones already shown: the chat's own pages,
     /// and the line YouTube hands back for a message just sent.
     func show(_ messages: [LiveChatMessage]) {
+        // A line shown from the answer to sending it gives way to the
+        // chat's own copy, which carries everything (picture, badges).
+        for message in messages where ownShown.remove(message.id) != nil {
+            overlay.update(message)
+            docked.update(message)
+        }
         let fresh = unseen(messages)
         overlay.append(fresh)
         docked.append(fresh)
+    }
+
+    /// The account's own message, as the answer to sending it gave it.
+    func showOwn(_ messages: [LiveChatMessage]) {
+        show(messages)
+        ownShown.formUnion(messages.map(\.id))
+    }
+
+    func remove(id: String) {
+        overlay.remove(id: id)
+        docked.remove(id: id)
     }
 
     func clearViews() {

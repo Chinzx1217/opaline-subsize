@@ -679,3 +679,7 @@
 "player.liveChat.placeholder" = "メッセージを入力…";
 "player.liveChat.tooLong" = "メッセージが長すぎます（200文字まで）";
 "player.liveChat.sendFailed" = "メッセージを送信できませんでした";
+"player.delete.confirmChat" = "このメッセージを削除しますか？";
+"player.delete.confirmComment" = "このコメントを削除しますか？";
+"player.delete.failed" = "削除できませんでした";
+"player.delete.done" = "削除しました";

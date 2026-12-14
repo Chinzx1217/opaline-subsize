@@ -78,6 +78,7 @@ extension WatchViewController {
         }
         commentsPanel.setFooter(composer)
         commentsTableView.keyboardDismissMode = .onDrag
+        addCommentHold()
     }
 
     /// Another video: its comments, its chat and anything half-written go.
@@ -166,6 +167,26 @@ extension WatchViewController {
 private extension WatchViewController {
     static let expandButtonTag = 41_017
 
+    /// The comment just posted, as the account's own row: YouTube's id for
+    /// it when the answer named one (it can then be deleted), and the
+    /// account's picture — the answer's, else the one the app already has.
+    static func ownComment(_ text: String, posted: PostedComment) -> Comment {
+        let profile = UserProfileStore.shared
+        OwnItems.note(id: posted.id, channelId: posted.authorChannelId)
+        return Comment(
+            id: posted.id ?? "local-\(Date().timeIntervalSince1970)",
+            authorName: profile.displayName ?? "player.comments.you".localized,
+            authorChannelId: posted.authorChannelId ?? OwnItems.channelId,
+            authorAvatarURL: posted.avatarURL ?? profile.avatarURL,
+            content: text,
+            publishedTime: "player.comments.justNow".localized,
+            likeCount: nil,
+            replyCount: nil,
+            isPinned: false,
+            replyContinuation: nil
+        )
+    }
+
     /// Tapping the thumb that is already lit takes the vote back.
     func vote(on comment: Comment, target: CommentVote) {
         let previous = CommentVoteStore.votes[comment.id]
@@ -194,14 +215,14 @@ private extension WatchViewController {
 
     func send(_ text: String, replyingTo comment: Comment?) {
         let writer = InnertubeClient.commentWriter
-        let done: (Result<Void, Error>) -> Void = { [weak self] result in
-            guard case .success = result else {
+        let done: (Result<PostedComment, Error>) -> Void = { [weak self] result in
+            guard case .success(let posted) = result else {
                 self?.commentComposer?.finishSending(posted: false)
                 self?.showCommentToast("player.comments.postFailed".localized, isError: true)
                 return
             }
             self?.commentComposer?.finishSending(posted: true)
-            self?.insertPostedComment(text, replyingTo: comment)
+            self?.insertPostedComment(Self.ownComment(text, posted: posted), replyingTo: comment)
             let key = comment == nil ? "player.comments.posted" : "player.comments.replied"
             self?.showCommentToast(key.localized, isError: false)
         }
@@ -219,19 +240,7 @@ private extension WatchViewController {
 
     /// Shown at once, before YouTube's list would carry it: on top for a
     /// comment, under its thread for a reply.
-    func insertPostedComment(_ text: String, replyingTo parent: Comment?) {
-        let mine = Comment(
-            id: "local-\(Date().timeIntervalSince1970)",
-            authorName: UserProfileStore.shared.displayName ?? "player.comments.you".localized,
-            authorChannelId: nil,
-            authorAvatarURL: nil,
-            content: text,
-            publishedTime: "player.comments.justNow".localized,
-            likeCount: nil,
-            replyCount: nil,
-            isPinned: false,
-            replyContinuation: nil
-        )
+    func insertPostedComment(_ mine: Comment, replyingTo parent: Comment?) {
         guard let parent else {
             commentThreads.insert(CommentThread(comment: mine), at: 0)
             renderComments()

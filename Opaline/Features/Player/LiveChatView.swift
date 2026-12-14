@@ -33,9 +33,11 @@ final class LiveChatView: UIView {
         }
     }
 
-    private var messages: [LiveChatMessage] = []
-    private(set) var rows: [LiveChatRowView] = []
-    private var look = LiveChatLook.overlay
+    /// Docked only: a message was pressed and held.
+    var onHold: ((LiveChatMessage) -> Void)?
+    var messages: [LiveChatMessage] = []
+    var rows: [LiveChatRowView] = []
+    private(set) var look = LiveChatLook.overlay
     var isFollowing = true
     var unread = 0
     private var contentHeight: CGFloat = 0
@@ -59,6 +61,7 @@ final class LiveChatView: UIView {
         layer.cornerRadius = isDocked ? 0 : 12
         setupScroll()
         setupLatestButton()
+        setupHold()
     }
 
     @available(*, unavailable)
@@ -181,7 +184,7 @@ final class LiveChatView: UIView {
     }
 
     /// Top to bottom, by frames: a busy chat adds several rows a second.
-    private func layoutRows() {
+    func layoutRows() {
         let width = bounds.width - margin * 2
         guard width > 0, bounds.height > 0 else {
             return
@@ -211,7 +214,7 @@ final class LiveChatView: UIView {
 
     /// The dark panel of the two panel styles, over the picture only;
     /// nothing while there is no message to put on it.
-    private func applyPanel() {
+    func applyPanel() {
         let hasPanel = !isDocked && look.style.hasPanel && !rows.isEmpty
         let alpha = hasPanel ? LiveChatOptions.opacity * 0.85 : 0
         let color = UIColor(white: 0.06, alpha: CGFloat(alpha))

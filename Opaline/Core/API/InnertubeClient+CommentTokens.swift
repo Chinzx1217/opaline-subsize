@@ -27,8 +27,29 @@ extension InnertubeClient {
         tokens.dislike = actionToken(in: deepValue("defaultServiceEndpoint", in: dislike))
         tokens.undislike = actionToken(in: deepValue("toggledServiceEndpoint", in: dislike))
         tokens.replyParams = deepString("createReplyParams", in: renderer)
-        let hasAny = [tokens.like, tokens.dislike, tokens.replyParams].contains { $0 != nil }
+        tokens.delete = deleteAction(in: renderer)
+        tokens.icons = iconTypes(in: renderer)
+        tokens.commentId = renderer["commentId"] as? String
+        let offered = [tokens.like, tokens.dislike, tokens.replyParams, tokens.delete]
+        let hasAny = offered.contains { $0 != nil }
         return hasAny ? tokens : nil
+    }
+
+    /// The new comment as the answer to posting it describes it: its id,
+    /// and whose it is (the account's own channel and picture).
+    static func postedComment(in json: [String: Any]) -> PostedComment {
+        let author = deepValue("authorEndpoint", in: json)
+        let photos = deepValue("authorThumbnail", in: json) as? [String: Any]
+        let thumbnails = photos?["thumbnails"] as? [[String: Any]]
+        var link = thumbnails?.last?["url"] as? String
+        if let found = link, found.hasPrefix("//") {
+            link = "https:" + found
+        }
+        return PostedComment(
+            id: deepString("commentId", in: json),
+            authorChannelId: deepString("browseId", in: author),
+            avatarURL: link
+        )
     }
 
     static func actionToken(in value: Any?) -> String? {

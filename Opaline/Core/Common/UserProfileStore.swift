@@ -8,6 +8,9 @@ final class UserProfileStore {
 
     private(set) var avatarImage: UIImage?
     private(set) var displayName: String?
+    /// Where the picture came from: rows written by the account itself
+    /// show it before YouTube's own copy of them arrives.
+    private(set) var avatarURL: String?
     private var accountService: AccountService?
     private var isLoading = false
     private let transport: HTTPTransport
@@ -37,6 +40,7 @@ final class UserProfileStore {
                 AppLog.auth("fetchAccountInfo failed: \(err)")
                 self.isLoading = false
             case .success(let info):
+                self.avatarURL = info.avatarURL
                 self.handleAccountInfo(info)
             }
         }
@@ -78,6 +82,8 @@ final class UserProfileStore {
     func clear() {
         avatarImage = nil
         displayName = nil
+        avatarURL = nil
+        OwnItems.forget()
         isLoading = false
         NotificationCenter.default.post(name: Self.didUpdateNotification, object: nil)
     }

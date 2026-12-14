@@ -679,3 +679,7 @@
 "player.liveChat.placeholder" = "发送消息…";
 "player.liveChat.tooLong" = "消息过长（最多 200 字）";
 "player.liveChat.sendFailed" = "消息发送失败";
+"player.delete.confirmChat" = "删除这条消息？";
+"player.delete.confirmComment" = "删除这条评论？";
+"player.delete.failed" = "删除失败";
+"player.delete.done" = "已删除";

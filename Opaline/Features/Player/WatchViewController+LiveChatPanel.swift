@@ -28,6 +28,9 @@ extension WatchViewController {
             self?.sendChatMessage(text)
         }
         panel.setFooter(composer)
+        liveChat.docked.onHold = { [weak self] message in
+            self?.chatMessageHeld(message)
+        }
         liveChat.loadedPanel = panel
         return panel
     }
@@ -79,12 +82,12 @@ extension WatchViewController {
         }
     }
 
-    private func chatSendParams() -> String? {
-        if let params = liveChat.sendInfo?.params {
-            return params
-        }
-        let channelId = watchPage?.video.channelId ?? initialVideo.channelId
-        guard let channelId, channelId.hasPrefix("UC"), let videoId = liveChat.videoId else {
+    /// The params built here need the stream's channel: the watch page's,
+    /// else the one the chat's own lookup found.
+    private func localChatParams() -> String? {
+        let known = [watchPage?.video.channelId, initialVideo.channelId, liveChat.channelId]
+        let channelId = known.compactMap { $0 }.first { $0.hasPrefix("UC") }
+        guard let channelId, let videoId = liveChat.videoId else {
             return nil
         }
         return InnertubeClient.liveChatSendParams(channelId: channelId, videoId: videoId)
@@ -92,36 +95,51 @@ extension WatchViewController {
 
     private func sendChatMessage(_ text: String) {
         guard text.count <= InnertubeClient.liveChatMaxLength else {
-            failChatMessage("player.liveChat.tooLong".localized)
-            return
-        }
-        guard let params = chatSendParams() else {
-            failChatMessage(nil)
+            chatComposer?.finishSending(posted: false)
+            ToastView.show("player.liveChat.tooLong".localized, in: view, isError: true)
             return
         }
         let videoId = liveChat.videoId
         InnertubeClient.commentWriter.sendLiveChatMessage(
-            params: params,
+            serverParams: liveChat.sendInfo?.params,
+            localParams: localChatParams(),
             text: text
         ) { [weak self] result in
             guard let self, self.liveChat.videoId == videoId else {
                 return
             }
-            guard case .success(let outcome) = result, outcome.isSent else {
-                self.failChatMessage((try? result.get())?.refusal)
-                return
+            switch result {
+            case .failure(let failure):
+                self.failChatMessage(failure)
+            case .success(let outcome) where !outcome.isSent:
+                let reason = outcome.refusal ?? "refused without a reason"
+                self.failChatMessage(SignedFailure(reason: reason))
+            case .success(let outcome):
+                self.chatComposer?.finishSending(posted: true)
+                self.showSentMessages(outcome.messages)
             }
-            self.chatComposer?.finishSending(posted: true)
-            self.liveChat.show(outcome.messages)
         }
     }
 
-    /// The text stays in the box to try again; `reason` is YouTube's own
-    /// when it gave one.
-    private func failChatMessage(_ reason: String?) {
+    /// The line YouTube answered with, shown at once; with the account's
+    /// own picture when the answer left it out. The chat's next page then
+    /// brings the full line and replaces this one.
+    private func showSentMessages(_ messages: [LiveChatMessage]) {
+        let picture = UserProfileStore.shared.avatarURL.flatMap { URL(string: $0) }
+        let own = messages.map { message -> LiveChatMessage in
+            var mine = message
+            mine.avatarURL = message.avatarURL ?? picture
+            OwnItems.note(id: message.id, channelId: message.authorChannelId)
+            return mine
+        }
+        liveChat.showOwn(own)
+    }
+
+    /// The text stays in the box to try again. What YouTube answered to
+    /// each request is shown to be read back, and is in the debug log.
+    private func failChatMessage(_ failure: SignedFailure) {
         chatComposer?.finishSending(posted: false)
-        let text = reason ?? "player.liveChat.sendFailed".localized
-        ToastView.show(text, in: view, isError: true)
+        showWriteFailure("player.liveChat.sendFailed".localized, failure: failure)
     }
 
     @objc

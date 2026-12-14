@@ -22,10 +22,13 @@ extension InnertubeClient {
         else {
             return nil
         }
-        return LiveChatStart(
+        var start = LiveChatStart(
             continuation: token,
             isReplay: renderer["isReplay"] as? Bool == true
         )
+        let owner = firstDict("videoOwnerRenderer", in: json, depth: 0)
+        start.channelId = deepString("browseId", in: owner)
+        return start
     }
 
     static func parseLiveChat(_ json: [String: Any]) -> LiveChatPage? {
@@ -97,6 +100,8 @@ extension InnertubeClient {
             amount: amount
         )
         message.offset = offset
+        message.authorChannelId = renderer["authorExternalChannelId"] as? String
+        message.menuParams = deepString("params", in: renderer["contextMenuEndpoint"])
         message.avatarURL = chatAvatar(renderer["authorPhoto"])
         applyBadges(renderer["authorBadges"], to: &message)
         applyCardColors(renderer, isMembership: key == membershipKey, to: &message)

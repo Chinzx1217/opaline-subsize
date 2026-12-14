@@ -34,6 +34,9 @@ struct LiveChatMessage {
     var bodyColor: Int?
     /// Replay only: where in the video the message was written, in seconds.
     var offset: Double?
+    var authorChannelId: String?
+    /// What the message's own menu is asked for with (deleting it).
+    var menuParams: String?
 
     /// Drawn as a coloured card instead of a line of text.
     var isCard: Bool {
@@ -52,6 +55,8 @@ struct LiveChatPage {
 struct LiveChatStart {
     let continuation: String
     let isReplay: Bool
+    /// The stream's channel, which a message is addressed with.
+    var channelId: String?
 }
 
 extension InnertubeEndpoint {
