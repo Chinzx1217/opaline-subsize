@@ -4,13 +4,31 @@ import Foundation
 /// that is live is polled at the pace the server asks for; the replay of a
 /// finished one is read a little ahead of the player and shown as the
 /// video reaches each message.
+///
+/// How YouTube answers for a replay (seen on real streams): the first
+/// request, with the watch page's continuation and the player's position,
+/// returns the messages leading up to that position. Each later request
+/// names a position in a later whole second than the one before and gets
+/// the chat from where the last page stopped to about five seconds past
+/// that position — or, in a very busy chat, just the first fifty or so
+/// messages from the position on. Asking for the same second again gets
+/// an empty page with no way on.
 final class LiveChatController {
     /// Whatever the server says, never poll faster than once a second or
     /// slower than once every ten.
     private static let waitRange: ClosedRange<Double> = 1...10
-    /// A replay is read again once less than this many seconds of it are
-    /// waiting to be shown.
-    private static let replayLead: Double = 12
+    /// A replay is read in steps of this many seconds of video, each asked
+    /// for a little before the player gets there: short steps while the
+    /// pages come back full, longer ones while they hold all there is.
+    private static let replayStep = 2
+    private static let quietStep = 4
+    private static let fullPage = 40
+    private static let replayLead: Double = 2
+    /// The overlay is looked after this often, not on every 0.1 s tick.
+    private static let upkeepInterval: Double = 0.3
+    /// A replay that named no next page is asked again after this much
+    /// video: it was the end of the chat, or a hiccup.
+    private static let replayRetry: Double = 30
 
     let overlay = LiveChatOverlayView()
     /// The video the chat belongs to; set as soon as it is looked up.
@@ -30,6 +48,12 @@ final class LiveChatController {
     private var lastPosition: Double = -1
     private var isFetching = false
     private var nextFetch = Date.distantPast
+    private var lastUpkeep = Date.distantPast
+    /// Replay: the page that leads up to the player's position is due.
+    private var needsFirstPage = true
+    /// Replay: the whole second the next page starts at.
+    private var nextOffset = 0
+    private var retryPosition: Double = 0
     /// Goes up whenever what was asked for no longer matters.
     private var generation = 0
 
@@ -98,10 +122,21 @@ final class LiveChatController {
         overlay.clear()
     }
 
+    /// True a few times a second: the player's ticks come ten times as
+    /// often, and nothing about a chat needs looking at that closely.
+    func takesTick() -> Bool {
+        let now = Date()
+        guard now.timeIntervalSince(lastUpkeep) >= Self.upkeepInterval else {
+            return false
+        }
+        lastUpkeep = now
+        return true
+    }
+
     /// Runs with the player's progress: shows what a replay has reached
     /// and reads on. Does nothing for a stream that is live.
     func tick(position: Double) {
-        guard isRunning, isReplay, position.isFinite else {
+        guard isRunning, isReplay, position.isFinite, position >= 0 else {
             return
         }
         let jumped = lastPosition < 0
@@ -109,18 +144,13 @@ final class LiveChatController {
             || position > lastPosition + 6
         lastPosition = position
         if jumped {
-            restartReplay()
+            restartReplay(clearing: true)
         }
         showDue(at: position)
-        let lastRead = pending.last?.offset
-        let ahead = (lastRead ?? position) - position
-        guard ahead < Self.replayLead, !isFetching, Date() >= nextFetch,
-              let token = continuation
-        else {
+        guard !isFetching, Date() >= nextFetch else {
             return
         }
-        // Past the first page YouTube wants the point reading has reached.
-        fetchReplay(token, from: lastRead.map { max(position, $0 - 5) } ?? position)
+        readOn(at: position)
     }
 
     // MARK: - Live
@@ -160,31 +190,84 @@ final class LiveChatController {
         }
         return messages.filter { seen.insert($0.id).inserted }
     }
+}
 
-    // MARK: - Replay
+// MARK: - Replay
+
+private extension LiveChatController {
+    /// A page cut off at its size limit holds the first fraction of a
+    /// second of a very busy chat; spread over the step it stands for, the
+    /// chat keeps moving instead of flashing by in bursts.
+    static func paced(
+        _ messages: [LiveChatMessage],
+        from offset: Double
+    ) -> [LiveChatMessage] {
+        guard messages.count >= fullPage,
+              let first = messages.first?.offset,
+              let last = messages.last?.offset,
+              last - first < 1
+        else {
+            return messages
+        }
+        let gap = Double(replayStep) / Double(messages.count)
+        return messages.enumerated().map { index, message in
+            var moved = message
+            moved.offset = offset + gap * Double(index)
+            return moved
+        }
+    }
 
     /// The player went somewhere else: what was read belongs to the old
     /// place, and reading starts again from the chat's first continuation.
-    private func restartReplay() {
+    /// Without `clearing` only the reading starts again (after a page that
+    /// named no next one); what is on screen stays.
+    func restartReplay(clearing: Bool) {
         generation += 1
         isFetching = false
         nextFetch = .distantPast
+        needsFirstPage = true
+        continuation = startToken
+        guard clearing else {
+            return
+        }
         pending = []
         seen = []
-        continuation = startToken
         overlay.clear()
     }
 
-    private func showDue(at position: Double) {
+    /// A few at a time: a busy chat has more than anyone could read, and
+    /// every row costs a picture.
+    func showDue(at position: Double) {
         let due = pending.prefix { ($0.offset ?? 0) <= position }
         guard !due.isEmpty else {
             return
         }
         pending.removeFirst(due.count)
-        overlay.append(Array(due))
+        overlay.append(Array(due.suffix(due.count > 20 ? 10 : 3)))
     }
 
-    private func fetchReplay(_ token: String, from offset: Double) {
+    func readOn(at position: Double) {
+        guard let token = continuation else {
+            if position >= retryPosition {
+                restartReplay(clearing: false)
+            }
+            return
+        }
+        if needsFirstPage {
+            fetchReplay(token, offset: position, isFirst: true)
+            return
+        }
+        guard position >= Double(nextOffset) - Self.replayLead else {
+            return
+        }
+        // Fallen behind (a fast speed, a slow answer): skip to the player.
+        if Double(nextOffset) < position {
+            nextOffset = Int(position) + 1
+        }
+        fetchReplay(token, offset: Double(nextOffset), isFirst: false)
+    }
+
+    func fetchReplay(_ token: String, offset: Double, isFirst: Bool) {
         isFetching = true
         let run = generation
         reader.fetchLiveChat(continuation: token, replayOffset: offset) { [weak self] result in
@@ -196,10 +279,14 @@ final class LiveChatController {
                 self.nextFetch = Date().addingTimeInterval(5)
                 return
             }
-            self.nextFetch = Date().addingTimeInterval(1.5)
-            self.pending.append(contentsOf: self.unseen(page.messages))
-            // The last page names no next one: the replay is over.
+            self.nextFetch = Date().addingTimeInterval(0.5)
+            self.needsFirstPage = false
+            let isFull = page.messages.count >= Self.fullPage
+            self.nextOffset = Int(offset) + (isFull ? Self.replayStep : Self.quietStep)
+            self.retryPosition = offset + Self.replayRetry
             self.continuation = page.continuation
+            let fresh = self.unseen(page.messages)
+            self.pending.append(contentsOf: isFirst ? fresh : Self.paced(fresh, from: offset))
         }
     }
 }

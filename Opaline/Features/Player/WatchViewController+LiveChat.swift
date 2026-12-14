@@ -66,7 +66,7 @@ extension WatchViewController {
     private func followLiveChat(on playerView: VideoPlayerView, at time: Double) {
         let isOn = liveChat.hasChat && liveChat.isWanted
         playerView.setChatButton(visible: liveChat.hasChat, isOn: isOn)
-        guard isOn else {
+        guard isOn, liveChat.takesTick() else {
             return
         }
         liveChat.overlay.place(in: playerView)

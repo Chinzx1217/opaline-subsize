@@ -67,8 +67,11 @@ extension CommentComposerBar {
             replyRow.addSubview(item)
         }
         replyRow.isHidden = true
+        // Just under required: hidden, the column squeezes the row to nothing.
+        let rowHeight = replyRow.heightAnchor.constraint(equalToConstant: 30)
+        rowHeight.priority = UILayoutPriority(999)
         NSLayoutConstraint.activate([
-            replyRow.heightAnchor.constraint(equalToConstant: 30),
+            rowHeight,
             replyLabel.leadingAnchor.constraint(equalTo: replyRow.leadingAnchor, constant: 4),
             replyLabel.centerYAnchor.constraint(equalTo: replyRow.centerYAnchor),
             replyLabel.trailingAnchor.constraint(
