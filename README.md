@@ -1,22 +1,26 @@
 <div align="center">
 
-# Opaline
+# Opaline (modified)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="source/logo-dark.png">
   <img src="source/logo.png" width="128" alt="">
 </picture>
 
-**A lightweight, native YouTube client for iOS 12+. No ads, no tracking, no dependencies.**
+**A modified build of [Opaline](https://github.com/verback2308/Opaline), the lightweight native YouTube client for iOS 12+**
 
-[![Latest release](https://img.shields.io/github/v/release/verback2308/Opaline?label=release&color=blue)](https://github.com/verback2308/Opaline/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/verback2308/Opaline/total?color=brightgreen)](https://github.com/verback2308/Opaline/releases)
+[What's different](#whats-different-here) · [Features](#features) · [Install](#installation) · [中文](#中文说明)
+
+![Based on 1.12.0](https://img.shields.io/badge/based_on-Opaline_1.12.0-blue)
 ![iOS 12+](https://img.shields.io/badge/iOS-12%2B-lightgrey?logo=apple)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
 
 </div>
 
-<sub>Opaline was released as YTLite until August. It was renamed to avoid confusion with an unrelated tweak of the same name and is not related to it.</sub>
+> [!NOTE]
+> This is an unofficial fork, kept on top of upstream 1.12.0. Opaline itself is made by
+> [verback2308](https://github.com/verback2308/Opaline): for the original app, its releases and its
+> support, go there. Please report problems with this fork [here](../../issues), not upstream.
 
 <div align="center">
 
@@ -39,15 +43,37 @@
   <img src="screenshots/app/iphone/light/subscriptions.jpeg" width="24%" alt="Subscriptions feed">
 </picture>
 
-<sub>Screenshots follow your GitHub theme — the app supports both light and dark mode.</sub>
+<sub>Upstream's screenshots, following your GitHub theme. The additions below are not shown in them.</sub>
 
 </div>
+
+## What's different here
+
+| | Added in this fork |
+|---|---|
+| **Subtitles** | Follow the system caption size, or your own size, colour, background and edge; auto-translated subtitles; transcript |
+| **Gestures** | Hold for 2x (the speed is a setting), swipe up to fullscreen, double-tap seek ripple, open videos in fullscreen on iPad |
+| **Chapters** | Marks on the progress bar and a chapter panel |
+| **Fullscreen controls** | Clock and battery, title with a minimise arrow, adjustable control size, quality pill, tap the time to see time left |
+| **Comments** | Write, reply, like / dislike, long-press your own comment to delete it, translation, side panel in fullscreen |
+| **Live chat** | Scroll by hand, replay for finished streams, text size and styles, danmaku mode (long-press the chat button in fullscreen) |
+| **Mini player** | Several styles, corner snapping |
+| **Other** | Sleep timer, speed per channel, no-60-fps option, AirPlay picker, hide related videos, Shorts quality |
+
+**Know before you install**
+
+- Tried by hand only on an iPad mini 2 with iOS 12; other devices are untested, and some of the newest
+  changes have only been compiled.
+- Live chat is **read-only**: YouTube refuses messages sent with the TV sign-in this app uses.
+- Deleting your own comment has not been confirmed on a device yet.
 
 ## Why
 
 When Google dropped support for the official YouTube app on older devices, there was no way to watch videos properly. Browsers capped quality at 360p — and even that barely ran. Opaline was born to restore what was lost: high-quality playback on hardware that still works fine, just ignored by Google — a focused, lightweight client that does one thing well.
 
 ## Features
+
+Everything upstream 1.12.0 does:
 
 - **Video playback** — up to 1080p 60fps on every device; 2K/4K on hardware with AV1 decode (iPhone 15 Pro and newer, M3+ iPads)
 - **Shorts** — a native full-screen viewer with vertical swiping, likes, comments and sharing; the next short is preloaded so it opens on video rather than a poster. Tapping a short anywhere carries that list into the viewer, and the whole tab can be switched off
@@ -116,51 +142,34 @@ Opaline runs on devices with **iOS 12 and above**.
 
 For older hardware — armv7 devices on iOS 9.3, such as the iPad 2, iPad 3, iPad mini and iPhone 4S — [Joeviocoe/Opaline](https://github.com/Joeviocoe/Opaline) is a downport by another developer, with hardware-keyboard support and account-free local subscriptions and history. It is a separate project: we do not build, test or support it.
 
-### Non-jailbroken devices
+### This fork
 
-**Option 1 — Add source (recommended)**
+There is no ready-made download of this fork at the moment, so it has to be built. A Mac is not required:
 
-Add the Opaline source to your sideloading app to receive automatic updates:
+1. Fork this repository and enable **Actions** in your fork.
+2. Push to `main`, or run the release workflow by hand. GitHub builds the app on its own Mac.
+3. Take the IPA (or the `.deb` for jailbroken devices) from the draft release it creates in your fork, and
+   install it with SideStore, AltStore, LiveContainer, Filza or a similar tool.
 
-<a href="https://stikstore.app/altdirect/?url=https://verback2308.github.io/repo/apps.json"><img src="https://github.com/StikStore/altdirect/raw/main/assets/png/AltSource_Blue.png" height="55" alt="Add Source"></a>
-
-**Option 2 — Manual install**
-
-[Download the latest IPA](https://github.com/verback2308/Opaline/releases/latest) and install via **SideStore**, **AltStore**, or **LiveContainer**.
-
-**Option 3 — Build from source**
+On a Mac with Xcode:
 
 ```bash
-git clone https://github.com/verback2308/Opaline.git
-cd Opaline
+git clone https://github.com/Chinzx1217/opaline-subsize.git
+cd opaline-subsize
 cp Config/Local.xcconfig.example Config/Local.xcconfig
 ./make_ipa.sh
 ```
 
-### Jailbroken devices
+### The original app
 
-**Option 1 — Cydia/Sileo repo (recommended)**
-
-Add the repo to your package manager to install Opaline and receive automatic updates:
-
-```
-https://verback2308.github.io/repo/
-```
-
-Rootful (`iphoneos-arm`) and rootless (`iphoneos-arm64`) packages are provided; Sileo, Zebra and Cydia are supported. Every released version stays available in the repo, so you can also install or roll back to an older one (Sileo/Zebra: package page → version list).
-
-Pick one channel and stay on it — the repo package and the IPA share a bundle identifier, and having both installed leaves an app icon the Home Screen cannot delete. Already have the other one? Remove it first: the IPA from the Home Screen, the repo package from your package manager (or `dpkg -r com.verback.ytlite` over SSH).
-
-**Option 2 — Manual install**
-
-Install the `.ipa` package directly:
-- **Filza** — open the `.ipa` file → Install
-- **ReProvision** — sign and install the IPA from the app
+Ready-made IPAs, the AltStore source and the Cydia / Sileo repository are on the
+[upstream page](https://github.com/verback2308/Opaline#installation). This fork uses the same bundle
+identifier, so it **replaces** the original instead of sitting next to it. Remove a package installed from
+the jailbreak repository before installing an IPA.
 
 ## Known Issues and Limitations
 
 - Playback speeds above 2x may cause issues
-- Comments are read-only — you can browse and sort them and open replies, but not post, reply or like
 - Notification delivery is scheduled by iOS, which grants background time at its own discretion — expect news to arrive within hours of publication, not minutes, and not at all while Background App Refresh or Low Power Mode says otherwise
 - **Picture in Picture is limited by the system before iOS 15**, and no app can work around it: the window survives exactly one video, and switching to another one closes it and leaves audio playing — [the full findings are in issue #31](https://github.com/verback2308/Opaline/issues/31#issuecomment-5148224679)
   - Before iOS 14.2 the system only starts PiP by itself from **fullscreen**. Leaving the app while the video plays inline gives background audio instead — the PiP button works in both cases
@@ -195,7 +204,7 @@ Since 14 August this covers more than it used to. Dubbed audio and videos made f
 
 **What it sees:** no account data, no tokens, no cookies, no watch history — only the challenge strings taken from the public player code and the ID of the video being prepared. If you're inspecting traffic and wondering about requests to a non-YouTube host — that's this.
 
-The server's source code will be published later so you can host your own instance and point the app at it (**Settings → Debug → Solver Server**).
+The server is run by the upstream author, who plans to publish its source code so you can host your own instance and point the app at it (**Settings → Debug → Solver Server**).
 
 ## Bug Reports
 
@@ -211,8 +220,8 @@ This generates a log file you can attach to your GitHub issue. The log includes 
 ## Building
 
 ```bash
-git clone https://github.com/verback2308/Opaline.git
-cd Opaline
+git clone https://github.com/Chinzx1217/opaline-subsize.git
+cd opaline-subsize
 cp Config/Local.xcconfig.example Config/Local.xcconfig
 open Opaline.xcodeproj
 ```
@@ -297,12 +306,13 @@ Please follow the existing code style. SwiftLint is configured and runs as a bui
 
 ## Support
 
-If Opaline keeps your old device alive, you can support development:
+The app is upstream's work. If it keeps your old device alive, support its author:
 
 <a href="https://buymeacoffee.com/verback2308" target="_blank" rel="noopener noreferrer"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-violet.png" alt="Buy me a coffee" height="45"></a>
 
 ## Credits
 
+- [Opaline](https://github.com/verback2308/Opaline) by verback2308 — the app this fork is built on
 - [SponsorBlock](https://github.com/ajayyy/SponsorBlock) — crowdsourced API for skipping sponsored segments
 - [Return YouTube Dislike](https://github.com/Anarios/return-youtube-dislike) — community-maintained dislike count data
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) — invaluable reference for understanding YouTube's playback infrastructure
@@ -315,3 +325,28 @@ This project is for educational and personal use. It is not affiliated with, end
 ## License
 
 [GNU General Public License v3.0](LICENSE) — any derivative work must also be released under GPLv3 with its full source code.
+
+---
+
+## 中文说明
+
+这是 [Opaline](https://github.com/verback2308/Opaline)（iOS 12 以上的轻量原生 YouTube 客户端）的**非官方修改版**，基于 1.12.0。原作者是 verback2308，原版请到他的页面下载。
+
+**加了什么**
+
+- **字幕**：跟随系统大小，或自己设定大小、颜色、背景、描边；自动翻译字幕；文字稿
+- **手势**：长按 2 倍速（速度可改）、上滑全屏、双击快进快退波纹、iPad 打开视频直接全屏
+- **章节**：进度条上的章节分段和章节面板
+- **全屏界面**：时钟和电量、标题、按钮大小可调、点时间看剩余
+- **评论**：发表、回复、点赞、翻译，长按删除自己的评论，全屏侧边栏
+- **直播聊天**：手动滚动、回放、字号和样式、弹幕模式（全屏时长按聊天按钮）
+- **其他**：睡眠定时、每个频道各自的速度、不用 60 帧、AirPlay、隐藏相关视频、Shorts 画质、迷你播放器样式
+
+**安装前要知道**
+
+- 只在 iPad mini 2（iOS 12）上手动试过；最新的一些改动只确认能编译。
+- 直播聊天只能看不能发：YouTube 不接受这种登录方式发送的消息。
+- 目前没有现成的下载，要 fork 之后用 GitHub Actions 编译（不需要 Mac）。
+- 和原版使用同一个应用标识，安装后会**替换**原版。
+
+许可沿用 GPLv3。
