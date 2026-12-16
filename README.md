@@ -9,8 +9,9 @@
 
 **A modified build of [Opaline](https://github.com/verback2308/Opaline), the lightweight native YouTube client for iOS 12+**
 
-[What's different](#whats-different-here) · [Features](#features) · [Install](#installation) · [中文](#中文说明)
+[**Download IPA**](../../releases/latest) · [What's different](#whats-different-here) · [Features](#features) · [Install](#installation) · [中文](#中文说明)
 
+[![Download](https://img.shields.io/github/v/release/Chinzx1217/opaline-subsize?label=download&color=brightgreen)](../../releases/latest)
 ![Based on 1.12.0](https://img.shields.io/badge/based_on-Opaline_1.12.0-blue)
 ![iOS 12+](https://img.shields.io/badge/iOS-12%2B-lightgrey?logo=apple)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
@@ -144,7 +145,10 @@ For older hardware — armv7 devices on iOS 9.3, such as the iPad 2, iPad 3, iPa
 
 ### This fork
 
-There is no ready-made download of this fork at the moment, so it has to be built. A Mac is not required:
+**[Download the IPA from Releases](../../releases/latest)** and install it with SideStore, AltStore, Sideloadly,
+LiveContainer or Filza. `.deb` packages for jailbroken devices are there too (`arm` = rootful, `arm64` = rootless).
+
+To build it yourself without a Mac:
 
 1. Fork this repository and enable **Actions** in your fork.
 2. Push to `main`, or run the release workflow by hand. GitHub builds the app on its own Mac.
@@ -346,7 +350,7 @@ This project is for educational and personal use. It is not affiliated with, end
 
 - 只在 iPad mini 2（iOS 12）上手动试过；最新的一些改动只确认能编译。
 - 直播聊天只能看不能发：YouTube 不接受这种登录方式发送的消息。
-- 目前没有现成的下载，要 fork 之后用 GitHub Actions 编译（不需要 Mac）。
+- 到 [Releases](../../releases/latest) 下载 IPA，用 SideStore、AltStore、Sideloadly、Filza 等工具签名安装；越狱设备也可以用 `.deb`。
 - 和原版使用同一个应用标识，安装后会**替换**原版。
 
 许可沿用 GPLv3。
